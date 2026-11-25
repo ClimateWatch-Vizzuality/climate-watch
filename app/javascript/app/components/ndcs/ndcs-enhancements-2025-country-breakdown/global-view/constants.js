@@ -29,7 +29,7 @@ export const TAGS_DATA = {
     },
     {
       type: 'projection-line',
-      label: 'Estimated emissions based on previous conditional NDCS',
+      label: 'Estimated emissions based on previous conditional NDCs',
       color: 'gray'
     }
   ],
@@ -41,7 +41,7 @@ export const TAGS_DATA = {
     },
     {
       type: 'projection-line',
-      label: 'Estimated emissions based on previous unconditional NDCS',
+      label: 'Estimated emissions based on previous unconditional NDCs',
       color: 'gray'
     }
   ]
