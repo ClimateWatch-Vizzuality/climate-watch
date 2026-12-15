@@ -79,3 +79,6 @@ yarn-debug.log*
 
 # asdf' specific
 .tool-versions
+
+# Static front-end build (bin/build-static)
+/build

@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// Serves build/ (from bin/build-static) the way Amplify will, so a static
+// build can be tried locally against staging. It follows
+// config/amplify/custom-rules.json: /api/* is proxied to the API origin,
+// /admin redirects there, and paths without a file get index.html.
+//
+//   bin/serve-static                  # http://localhost:8080, API from staging
+//   PORT=9000 API_ORIGIN=http://localhost:3000 bin/serve-static
+
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = Number(process.env.PORT || 8080);
+const API_ORIGIN = new URL(
+  process.env.API_ORIGIN || 'https://staging.climatewatchdata.org'
+);
+const ROOT = path.resolve(__dirname, '..', 'build');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain'
+};
+
+function proxy(req, res) {
+  const client = API_ORIGIN.protocol === 'https:' ? https : http;
+  const upstream = client.request(
+    {
+      hostname: API_ORIGIN.hostname,
+      port: API_ORIGIN.port || undefined,
+      path: req.url,
+      method: req.method,
+      headers: { ...req.headers, host: API_ORIGIN.host }
+    },
+    upRes => {
+      res.writeHead(upRes.statusCode, upRes.headers);
+      upRes.pipe(res);
+    }
+  );
+  upstream.on('error', err => {
+    res.writeHead(502, { 'content-type': 'text/plain' });
+    res.end(`Proxy error: ${err.message}`);
+  });
+  req.pipe(upstream);
+}
+
+function sendFile(res, file) {
+  res.writeHead(200, {
+    'content-type': TYPES[path.extname(file)] || 'application/octet-stream'
+  });
+  fs.createReadStream(file).pipe(res);
+}
+
+http
+  .createServer((req, res) => {
+    const { pathname } = new URL(req.url, 'http://localhost');
+    if (pathname.startsWith('/api/')) return proxy(req, res);
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      res.writeHead(302, { location: `${API_ORIGIN.origin}${req.url}` });
+      return res.end();
+    }
+
+    const file = path.join(ROOT, decodeURIComponent(pathname));
+    if (file.startsWith(ROOT) && fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      return sendFile(res, file);
+    }
+    if (!path.extname(pathname)) return sendFile(res, path.join(ROOT, 'index.html'));
+
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    return res.end('Not found');
+  })
+  .listen(PORT, () => {
+    console.log(`Serving ${ROOT} on http://localhost:${PORT}, API from ${API_ORIGIN.origin}`);
+  });
