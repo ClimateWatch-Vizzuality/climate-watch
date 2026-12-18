@@ -1,12 +1,13 @@
 // Standalone build of the front end, with no Rails, for static hosting
 // (AWS Amplify branch and PR previews). Run with `yarn build:static`.
 //
-// It differs from production.js in four ways:
+// It differs from production.js in five ways:
 // - writes to build/ instead of public/packs/ (bin/build-static copies public/ in too)
 // - generates build/index.html from config/webpack/static-index.html, which
 //   stands in for the Rails layout (app/views/layouts/application.html.erb)
 // - takes its settings only from .env, via shared.js, without EnvironmentPlugin
 // - skips CompressionPlugin, because the host compresses responses itself
+// - splits the bundle into files under 10 MB (see splitChunks below)
 
 /* eslint global-require: 0 */
 
@@ -30,7 +31,10 @@ module.exports = merge(sharedConfig, {
   stats: 'normal',
   optimization: {
     minimize: true,
-    minimizer: [new TerserPlugin()]
+    minimizer: [new TerserPlugin()],
+    // Split the bundle so each file stays under 10 MB: CloudFront (which serves
+    // Amplify sites) doesn't compress larger files, and main.js alone is ~10.6 MB.
+    splitChunks: { chunks: 'all', maxSize: 4 * 1024 * 1024 }
   },
   target: 'web',
   plugins: [

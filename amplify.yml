@@ -7,7 +7,9 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 12.22.12
+        # Skip the image's default global tools (Amplify CLI, Cypress...): they
+        # don't support Node 12 and only slow the build down.
+        - nvm install 12.22.12 --skip-default-packages
         - nvm use 12.22.12
         - npm install -g yarn@1.22.22
         - yarn install --frozen-lockfile --network-timeout 600000

@@ -2,6 +2,13 @@
 <html>
   <head>
     <!--
+      Must come first. Rails sends charset=utf-8 in the Content-Type header;
+      static hosts like Amplify don't, and without it Chrome reads the bundle
+      as Windows-1252 and fails with "SyntaxError: Invalid or unexpected token".
+    -->
+    <meta charset="utf-8">
+
+    <!--
       Page shell for the static build (config/webpack/static.js). It mirrors
       app/views/layouts/application.html.erb, minus what needs a server:
       - per-page title, description and share image (seo_helper.rb); the app
