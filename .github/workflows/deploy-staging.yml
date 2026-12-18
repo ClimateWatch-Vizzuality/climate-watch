@@ -27,12 +27,8 @@ on:
 #      - '!.github/**'
 #      # Must come after '!.github/**' to put this file back in
 #      - '.github/workflows/deploy-staging.yml'
+  # Deploys develop only. To put another branch on staging, use `just deploy-staging <branch>`.
   workflow_dispatch:
-    inputs:
-      branch:
-        description: Branch to deploy (the deploy settings come from the branch the workflow runs from)
-        required: true
-        default: develop
 
 permissions:
   contents: read
@@ -82,7 +78,7 @@ jobs:
 
       - name: Deploy with Capistrano
         env:
-          DEPLOY_BRANCH: ${{ inputs.branch || 'develop' }}
+          DEPLOY_BRANCH: develop
           CW_STAGING_HOST: ${{ secrets.CW_STAGING_HOST }}
           CW_STAGING_INSTANCE_ID: ${{ secrets.CW_STAGING_INSTANCE_ID }}
           HOST_KEYS: ${{ vars.CW_STAGING_HOST_KEYS }}

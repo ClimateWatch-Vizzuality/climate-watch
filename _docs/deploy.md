@@ -36,10 +36,10 @@ Your AWS SSO role is what grants access. Before running it:
 ### GitHub Actions (staging)
 
 The [Deploy staging workflow](https://github.com/ClimateWatch-Vizzuality/climate-watch/actions/workflows/deploy-staging.yml)
-runs the same Capistrano deploy. For now it only runs by hand: on the Actions
-tab, choose **Run workflow**, leave "Use workflow from" on `develop`, and enter
-the branch to deploy. It doesn't run the tests first. Pushes to `develop` don't
-deploy staging.
+runs the same Capistrano deploy, for `develop` only. For now it only runs by
+hand: on the Actions tab, choose **Run workflow**. It doesn't run the tests
+first. Pushes to `develop` don't deploy staging. To put another branch on
+staging, use `just deploy-staging <branch>`.
 
 This is a temporary testing step. Deploying every push to `develop` once Tests
 and Frontend Tests pass is already in the workflow, commented out.
