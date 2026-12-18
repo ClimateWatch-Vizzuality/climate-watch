@@ -222,6 +222,8 @@ _cap stage profile task branch="develop":
 # provider has no Apple Silicon build. The state is locked in DynamoDB (aws-locks) while
 # Terraform runs. Saves the plan to infrastructure/tfplan for tf-apply; the file can
 # contain secrets, so it's gitignored.
+# Passes TF_VAR_amplify_github_access_token through when it's set (only needed to
+# create the Amplify app; see infrastructure/amplify.tf).
 # Show what Terraform would change in AWS (read-only)
 tf-plan profile="climate-watch-admin":
     #!/usr/bin/env bash
@@ -231,6 +233,7 @@ tf-plan profile="climate-watch-admin":
         docker run --rm --platform linux/amd64 -v "$PWD/infrastructure:/w" -w /w \
           -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
           -e AWS_REGION=us-east-1 -e TF_IN_AUTOMATION=1 \
+          -e TF_VAR_amplify_github_access_token \
           hashicorp/terraform:1.0.5 "$@"
     }
     # Always init: it's quick, and picks up modules and backend settings changed since the
