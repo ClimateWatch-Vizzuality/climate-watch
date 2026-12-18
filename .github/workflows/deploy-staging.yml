@@ -2,28 +2,31 @@
 # Setup and how it reaches the server: _docs/deploy.md
 name: Deploy staging
 
+# TEMPORARY: manual runs only while the team tries this. To deploy every push to
+# develop again, uncomment the push trigger below and the test jobs and the
+# deploy job's needs/if further down.
 on:
-  push:
-    branches: [develop]
-    # Skip pushes that only change files the site doesn't use. This lists what to
-    # leave out rather than what to deploy, so a file nobody thought of still deploys.
-    paths:
-      - '**'
-      - '!infrastructure/**'
-      - '!_docs/**'
-      - '!_config.yml'
-      - '!*.md'
-      - '!LICENSE'
-      - '!justfile'
-      - '!Dockerfile'
-      - '!docker-compose.yml'
-      - '!entrypoint.sh'
-      - '!.dockerignore'
-      - '!.env.sample'
-      - '!spec/**'
-      - '!.github/**'
-      # Must come after '!.github/**' to put this file back in
-      - '.github/workflows/deploy-staging.yml'
+#  push:
+#    branches: [develop]
+#    # Skip pushes that only change files the site doesn't use. This lists what to
+#    # leave out rather than what to deploy, so a file nobody thought of still deploys.
+#    paths:
+#      - '**'
+#      - '!infrastructure/**'
+#      - '!_docs/**'
+#      - '!_config.yml'
+#      - '!*.md'
+#      - '!LICENSE'
+#      - '!justfile'
+#      - '!Dockerfile'
+#      - '!docker-compose.yml'
+#      - '!entrypoint.sh'
+#      - '!.dockerignore'
+#      - '!.env.sample'
+#      - '!spec/**'
+#      - '!.github/**'
+#      # Must come after '!.github/**' to put this file back in
+#      - '.github/workflows/deploy-staging.yml'
   workflow_dispatch:
     inputs:
       branch:
@@ -42,19 +45,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Pushes to develop deploy only if the tests pass. Manual runs skip them: they've
-  # already run on the branch's own pushes.
-  tests:
-    if: github.event_name == 'push'
-    uses: ./.github/workflows/tests.yml
+#  # Pushes to develop deploy only if the tests pass. Manual runs skip them: they've
+#  # already run on the branch's own pushes.
+#  tests:
+#    if: github.event_name == 'push'
+#    uses: ./.github/workflows/tests.yml
 
-  frontend-tests:
-    if: github.event_name == 'push'
-    uses: ./.github/workflows/frontend-tests.yml
+#  frontend-tests:
+#    if: github.event_name == 'push'
+#    uses: ./.github/workflows/frontend-tests.yml
 
   deploy:
-    needs: [tests, frontend-tests]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+#    needs: [tests, frontend-tests]
+#    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     environment:

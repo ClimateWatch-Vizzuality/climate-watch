@@ -36,21 +36,16 @@ Your AWS SSO role is what grants access. Before running it:
 ### GitHub Actions (staging)
 
 The [Deploy staging workflow](https://github.com/ClimateWatch-Vizzuality/climate-watch/actions/workflows/deploy-staging.yml)
-runs the same Capistrano deploy:
+runs the same Capistrano deploy. For now it only runs by hand: on the Actions
+tab, choose **Run workflow**, leave "Use workflow from" on `develop`, and enter
+the branch to deploy. It doesn't run the tests first. Pushes to `develop` don't
+deploy staging.
 
-- on every push to `develop` that changes the site, once Tests and Frontend
-  Tests pass
-- by hand from the Actions tab (**Run workflow**), for any branch, without
-  running the tests again
+This is a temporary testing step. Deploying every push to `develop` once Tests
+and Frontend Tests pass is already in the workflow, commented out.
 
-A push that only changes files the site doesn't use (`infrastructure/`, the
-docs, `spec/`, other workflows, Docker and `just` files; see the `paths` list in
-the workflow) doesn't deploy. After one, `just rev-staging` shows an older commit
-than `develop`, but staging is serving the same site.
-
-A push to `develop` replaces whatever is on staging, including a feature branch
-deployed for review. Only one deploy runs at a time. A running deploy is never
-cancelled, and of the runs waiting, only the newest goes ahead.
+Only one deploy runs at a time. A running deploy is never cancelled, and of the
+runs waiting, only the newest goes ahead.
 
 Access works like `just deploy-staging`, without AWS keys stored in GitHub: the
 job swaps its GitHub OIDC token for the `climatewatch-github-deploy-staging` IAM
