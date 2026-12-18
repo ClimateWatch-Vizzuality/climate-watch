@@ -7,7 +7,7 @@
 //   stands in for the Rails layout (app/views/layouts/application.html.erb)
 // - takes its settings only from .env, via shared.js, without EnvironmentPlugin
 // - skips CompressionPlugin, because the host compresses responses itself
-// - splits the bundle into files under 10 MB (see splitChunks below)
+// - splits the JavaScript into files under 10 MB (see splitChunks below)
 
 /* eslint global-require: 0 */
 
@@ -32,9 +32,23 @@ module.exports = merge(sharedConfig, {
   optimization: {
     minimize: true,
     minimizer: [new TerserPlugin()],
-    // Split the bundle so each file stays under 10 MB: CloudFront (which serves
-    // Amplify sites) doesn't compress larger files, and main.js alone is ~10.6 MB.
-    splitChunks: { chunks: 'all', maxSize: 4 * 1024 * 1024 }
+    // Split the JavaScript so each file stays under 10 MB: CloudFront (which
+    // serves Amplify sites) doesn't compress larger files, and main.js alone is
+    // ~10.6 MB. All CSS goes in one file, as in production: split CSS files
+    // load in a different order, which breaks layouts that depend on rule
+    // order (the Data Explorer filters, for one).
+    splitChunks: {
+      chunks: 'all',
+      maxSize: { javascript: 4 * 1024 * 1024 },
+      cacheGroups: {
+        styles: {
+          name: 'styles',
+          type: 'css/mini-extract',
+          chunks: 'all',
+          enforce: true
+        }
+      }
+    }
   },
   target: 'web',
   plugins: [

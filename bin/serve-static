@@ -66,6 +66,15 @@ function sendFile(res, file) {
   fs.createReadStream(file).pipe(res);
 }
 
+// Plain fs calls so this runs on Node 12, the project's version.
+function isFile(file) {
+  try {
+    return fs.statSync(file).isFile();
+  } catch (e) {
+    return false;
+  }
+}
+
 http
   .createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost');
@@ -76,7 +85,7 @@ http
     }
 
     const file = path.join(ROOT, decodeURIComponent(pathname));
-    if (file.startsWith(ROOT) && fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+    if (file.startsWith(ROOT) && isFile(file)) {
       return sendFile(res, file);
     }
     if (!path.extname(pathname)) return sendFile(res, path.join(ROOT, 'index.html'));
