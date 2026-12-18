@@ -54,6 +54,6 @@ export const BASELINE_YEAR_OPTIONS = (() =>
 
 export const CONDITIONAL_SWITCH_OPTIONS = (() =>
   CONDITIONAL_OPTIONS?.map(type => ({
-    name: `${type.charAt(0).toUpperCase() + type.slice(1)} NDCS`,
+    name: `${type.charAt(0).toUpperCase() + type.slice(1)} NDCs`,
     value: type
   })))();
