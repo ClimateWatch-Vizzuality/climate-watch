@@ -1,8 +1,8 @@
 #
 # Lets the GitHub Actions deploy workflow (.github/workflows/deploy-staging.yml) reach
-# the staging server without long-lived AWS keys: the workflow swaps a GitHub OIDC token
-# for this role, which can only push a short-lived SSH key to the staging server through
-# EC2 Instance Connect.
+# the staging server without long-lived AWS keys: the workflow logs in to AWS with GitHub
+# OIDC and assumes this role, which can only push a short-lived SSH key to the staging
+# server through EC2 Instance Connect.
 #
 locals {
   github_repository = "ClimateWatch-Vizzuality/climate-watch"

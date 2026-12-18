@@ -47,11 +47,12 @@ and Frontend Tests pass is already in the workflow, commented out.
 Only one deploy runs at a time. A running deploy is never cancelled, and of the
 runs waiting, only the newest goes ahead.
 
-Access works like `just deploy-staging`, without AWS keys stored in GitHub: the
-job swaps its GitHub OIDC token for the `climatewatch-github-deploy-staging` IAM
-role (`infrastructure/github_actions.tf`). That role can only push an SSH key
-to the staging server, as `ubuntu`, through EC2 Instance Connect, and only jobs
-that run in this repo's `staging` environment can use it.
+Access works like `just deploy-staging`, without AWS keys stored in GitHub. The
+job logs in to AWS with GitHub OIDC: it assumes the
+`climatewatch-github-deploy-staging` IAM role (`infrastructure/github_actions.tf`)
+and gets AWS credentials that last about an hour. That role can only push an SSH
+key to the staging server, as `ubuntu`, through EC2 Instance Connect, and only
+jobs that run in this repo's `staging` environment can use it.
 
 The `staging` environment (Settings → Environments) holds:
 
