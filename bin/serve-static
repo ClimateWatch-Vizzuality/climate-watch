@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Serves build/ (from bin/build-static) the way Amplify will, so a static
-// build can be tried locally against staging. It follows
-// config/amplify/custom-rules.json: /api/* is proxied to the API origin,
+// build can be tried locally against staging. It follows the custom_rule
+// blocks in infrastructure/amplify.tf: /api/* is proxied to the API origin,
 // /admin redirects there, and paths without a file get index.html.
 //
 //   bin/serve-static                  # http://localhost:8080, API from staging

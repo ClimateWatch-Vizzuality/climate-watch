@@ -1,9 +1,7 @@
 # AWS Amplify build for front-end previews: one per branch or pull request.
-# Builds the static site with bin/build-static. The API comes from staging
-# through the rewrite rules in config/amplify/custom-rules.json.
-#
-# Set the build settings (CW_API, ESP_API, FEATURE_*...) as Amplify
-# environment variables. bin/build-static lists the ones it reads.
+# Builds the static site with bin/build-static. The app, its rewrite rules (the
+# API comes from staging) and its environment variables are in
+# infrastructure/amplify.tf.
 version: 1
 frontend:
   phases:
