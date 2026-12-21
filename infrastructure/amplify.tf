@@ -28,10 +28,15 @@ locals {
 }
 
 # Password for every preview (user name "climatewatch"); read it with
-# `terraform output -raw amplify_previews_password`.
+# `terraform output -raw amplify_previews_password`. To change it, change the date
+# in keepers (see the lifecycle block in aws_amplify_app below).
 resource "random_password" "amplify_previews" {
   length  = 24
   special = false
+
+  keepers = {
+    rotated = "2026-12-21"
+  }
 }
 
 resource "aws_amplify_app" "climatewatch" {
@@ -99,8 +104,9 @@ resource "aws_amplify_app" "climatewatch" {
   lifecycle {
     # The token is only needed to create the app. Amplify stores the basic-auth
     # credentials in a transformed form, so every plan would show them as changed.
-    # To change the preview password, remove basic_auth_credentials from this list
-    # for that one apply.
+    # To change the preview password: change the date in random_password's keepers,
+    # remove basic_auth_credentials from this list, plan and apply, then put it back
+    # (the next plan should show no changes).
     ignore_changes = [access_token, basic_auth_credentials]
   }
 }
