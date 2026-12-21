@@ -1,6 +1,15 @@
 require_relative 'boot'
 
-require 'rails/all'
+require 'rails'
+# Everything rails/all loads except Active Storage and Action Cable. The app
+# uses neither, and each one adds public routes (/rails/active_storage/*, /cable).
+require 'active_record/railtie'
+require 'action_controller/railtie'
+require 'action_view/railtie'
+require 'action_mailer/railtie'
+require 'active_job/railtie'
+require 'rails/test_unit/railtie'
+require 'sprockets/railtie'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -18,6 +27,5 @@ module ClimateWatch
 
     config.active_record.schema_format = :sql
     config.active_job.queue_adapter = :sidekiq
-    config.active_storage.queue = :active_storage
   end
 end
