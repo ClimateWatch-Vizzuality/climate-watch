@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Builds the front end as a static site in build/, with no Rails, for AWS
+# Amplify previews. See config/webpack/static.js and amplify.yml.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# shared.js reads build settings from .env and fails without one. Amplify has
+# no .env, so write one from the app's environment variables. Only the
+# settings the browser code reads are copied: they end up in the public bundle.
+if [ ! -f .env ]; then
+  env | grep -E '^(CW_API|CW_FILES_PREFIX|ESP_API|GFW_API|S3_BUCKET_NAME|GOOGLE_ANALYTICS_ID|GOOGLE_TAG_MANAGER_ID|USER_REPORT_KEY|USER_SURVEY_SPREADSHEET_URL|POP_UP|FEATURE_[A-Z_]+)=' > .env || true
+  echo "Wrote .env with: $(cut -d= -f1 .env | tr '\n' ' ')"
+fi
+
+rm -rf build
+mkdir -p build
+
+# Files Rails serves from public/ (fonts, images, sitemap...), minus its own
+# webpack output, and the favicons Rails serves through the asset pipeline.
+cp -R public/. build/
+rm -rf build/packs build/packs-test build/assets build/system
+cp -R app/assets/images/favicons build/favicons
+
+NODE_ENV=production yarn webpack -c config/webpack/static.js
