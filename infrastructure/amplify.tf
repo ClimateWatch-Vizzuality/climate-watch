@@ -35,9 +35,11 @@ resource "random_password" "amplify_previews" {
 }
 
 resource "aws_amplify_app" "climatewatch" {
+  # access_token is left unset (null) when no token is given: the provider rejects
+  # an empty string, even though lifecycle.ignore_changes below means it isn't used.
   name         = var.project_name
   repository   = "https://github.com/ClimateWatch-Vizzuality/climate-watch"
-  access_token = var.amplify_github_access_token
+  access_token = var.amplify_github_access_token == "" ? null : var.amplify_github_access_token
 
   enable_basic_auth      = true
   basic_auth_credentials = base64encode("climatewatch:${random_password.amplify_previews.result}")
@@ -95,8 +97,11 @@ resource "aws_amplify_app" "climatewatch" {
   tags = local.tags
 
   lifecycle {
-    # The token is only needed to create the app.
-    ignore_changes = [access_token]
+    # The token is only needed to create the app. Amplify stores the basic-auth
+    # credentials in a transformed form, so every plan would show them as changed.
+    # To change the preview password, remove basic_auth_credentials from this list
+    # for that one apply.
+    ignore_changes = [access_token, basic_auth_credentials]
   }
 }
 
