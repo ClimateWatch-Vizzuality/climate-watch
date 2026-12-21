@@ -1,9 +1,10 @@
 require_relative 'boot'
 
 require 'rails'
-# Everything rails/all loads except Active Storage and Action Cable. The app
-# uses neither, and each one adds public routes (/rails/active_storage/*, /cable).
+# Everything rails/all loads except Action Cable, which the app doesn't use.
+# Loading it mounts a public WebSocket endpoint at /cable.
 require 'active_record/railtie'
+require 'active_storage/engine' # cw_data_uploader stores admin datafiles with it
 require 'action_controller/railtie'
 require 'action_view/railtie'
 require 'action_mailer/railtie'
@@ -27,5 +28,6 @@ module ClimateWatch
 
     config.active_record.schema_format = :sql
     config.active_job.queue_adapter = :sidekiq
+    config.active_storage.queue = :active_storage
   end
 end
