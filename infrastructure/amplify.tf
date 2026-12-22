@@ -32,18 +32,6 @@ locals {
   amplify_api_origin = "https://staging.climatewatchdata.org"
 }
 
-# Password for every preview (user name "climatewatch"); read it with
-# `terraform output -raw amplify_previews_password`. To change it, change the date
-# in keepers (see the lifecycle block in aws_amplify_app below).
-resource "random_password" "amplify_previews" {
-  length  = 24
-  special = false
-
-  keepers = {
-    rotated = "2026-12-21"
-  }
-}
-
 resource "aws_amplify_app" "climatewatch" {
   # access_token is left unset (null) when no token is given: the provider rejects
   # an empty string, even though lifecycle.ignore_changes below means it isn't used.
@@ -51,8 +39,10 @@ resource "aws_amplify_app" "climatewatch" {
   repository   = "https://github.com/ClimateWatch-Vizzuality/climate-watch"
   access_token = var.amplify_github_access_token == "" ? null : var.amplify_github_access_token
 
-  enable_basic_auth      = true
-  basic_auth_credentials = base64encode("climatewatch:${random_password.amplify_previews.result}")
+  # Previews use staging's user name and password. Terraform turns the prompt on, but
+  # the credentials live only in staging's .env: `just amplify-password` copies them
+  # here (and needs rerunning whenever staging's password changes).
+  enable_basic_auth = true
 
   # Only the branches added below get sites; no automatic branches.
   enable_auto_branch_creation = false
@@ -107,11 +97,8 @@ resource "aws_amplify_app" "climatewatch" {
   tags = local.tags
 
   lifecycle {
-    # The token is only needed to create the app. Amplify stores the basic-auth
-    # credentials in a transformed form, so every plan would show them as changed.
-    # To change the preview password: change the date in random_password's keepers,
-    # remove basic_auth_credentials from this list, plan and apply, then put it back
-    # (the next plan should show no changes).
+    # The token is only needed to create the app. The credentials are set by
+    # `just amplify-password`, not Terraform (see enable_basic_auth above).
     ignore_changes = [access_token, basic_auth_credentials]
   }
 }
@@ -132,10 +119,4 @@ resource "aws_amplify_branch" "develop" {
 output "amplify_develop_url" {
   value       = "https://${aws_amplify_branch.develop.branch_name}.${aws_amplify_app.climatewatch.default_domain}"
   description = "Preview of develop; pull request previews are linked from each pull request"
-}
-
-output "amplify_previews_password" {
-  value       = random_password.amplify_previews.result
-  sensitive   = true
-  description = "Password for the previews (user name: climatewatch)"
 }
