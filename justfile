@@ -153,6 +153,27 @@ ssh stage="staging" profile="climate-watch-admin" *command:
     cmd={{quote(command)}}
     ssh -i "$keydir/id" -o IdentitiesOnly=yes -o ConnectTimeout=120 -o ServerAliveInterval=30 "ubuntu@$host" ${cmd:+"$cmd"}
 
+# Needs the same as `just ssh`. Reads HTTP_AUTH_USERNAME and HTTP_AUTH_PASSWORD from
+# staging's .env and sets them on the Amplify app (all previews), without printing
+# them. Rerun whenever staging's password changes; see infrastructure/amplify.tf.
+# Give the Amplify previews staging's user name and password
+amplify-password profile="climate-watch-admin":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    creds=$(just ssh staging {{quote(profile)}} 'grep -E "^HTTP_AUTH_(USERNAME|PASSWORD)=" /var/www/climatewatch/shared/.env')
+    user=$(printf '%s\n' "$creds" | sed -n 's/^HTTP_AUTH_USERNAME=//p' | tr -d "\"'\r")
+    pass=$(printf '%s\n' "$creds" | sed -n 's/^HTTP_AUTH_PASSWORD=//p' | tr -d "\"'\r")
+    [ -n "$user" ] && [ -n "$pass" ] || { echo "Couldn't read HTTP_AUTH_USERNAME and HTTP_AUTH_PASSWORD from staging's .env" >&2; exit 1; }
+    app=$(aws amplify list-apps --profile {{profile}} --region us-east-1 --query "apps[?name=='climatewatch'].appId" --output text)
+    [ -n "$app" ] || { echo "No Amplify app named climatewatch" >&2; exit 1; }
+    # Through a private temp file, so the password isn't in the process list.
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    printf '{"appId":"%s","enableBasicAuth":true,"basicAuthCredentials":"%s"}' \
+      "$app" "$(printf '%s:%s' "$user" "$pass" | base64 | tr -d '\n')" > "$tmp/input.json"
+    aws amplify update-app --profile {{profile}} --region us-east-1 --cli-input-json "file://$tmp/input.json" >/dev/null
+    echo "Amplify app $app now uses staging's user name and password."
+
 # Needs the same as `just ssh`.
 # Show the commit deployed on staging and the last few deploys
 rev-staging profile="climate-watch-admin":
