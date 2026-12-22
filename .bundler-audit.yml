@@ -1,10 +1,10 @@
-# Advisories bundle-audit reported on develop as of 2026-12-21, accepted so the
+# Advisories bundle-audit reported on develop as of 2026-12-22, accepted so the
 # Security workflow can go green and flag only NEW advisories. Each entry is an
 # advisory ID, so a new advisory for the same gem still fails the check.
 #
-# Most need Ruby 3.2+ and Rails 8 to fix. Triage (which ones matter for this
-# app) and the upgrade plan are tracked in Asana:
-# https://app.asana.com/1/25496124013636/project/1219665575005097/task/1219667339858188
+# Most need newer Ruby and Rails versions to fix. Clearing this list is tracked
+# in Asana:
+# https://app.asana.com/1/25496124013636/project/1219665575005097/task/1221768797977957
 #
 # When a gem is upgraded past an advisory, delete its entries here.
 ---
@@ -56,44 +56,8 @@ ignore:
   - GHSA-cg4j-q9v8-6v38 # Unknown: Rails Active Support has a possible ReDoS vulnerability in number_to_delimited
   - GHSA-cr5q-6q9f-rq6q # Medium: Possible File Disclosure of Locally Encrypted Files
   - GHSA-pj73-v5mw-pm9j # Medium: Possible XSS Security Vulnerability in SafeBuffer#bytesplice
-  # addressable 2.8.0
-  - GHSA-4w5q-wg7v-w6gp # Medium: Regular Expression Denial of Service in Addressable templates with several exploded var...
-  - GHSA-539f-xcgw-2gjg # Low: Addressable display_uri can show misleading hosts containing bidi and invisible characters
-  - GHSA-8gmh-2hhj-2hv9 # Medium: Addressable URI normalization resolves some dotted path segments to the wrong path
-  - GHSA-9crm-g4mf-wc5j # Medium: Addressable display_uri can show misleading hosts with invalid Punycode A-labels
-  - GHSA-9f42-57jx-vpp3 # Medium: Regular Expression Denial of Service in Addressable templates with multiple variables
-  - GHSA-c7j3-jq7p-v3pr # Low: Addressable URI#hostname strips brackets from hosts that aren't IP literals
-  - GHSA-cwmp-x65r-27fv # Low: Addressable URI#origin= takes the host from the userinfo
-  - GHSA-fccw-gx6q-mh6c # Low: Addressable pure IDNA implementation skips the nameprep bidi rule, so hosts under diffe...
-  - GHSA-grhv-8jgq-r74x # Medium: Addressable: Regular Expression Denial of Service in templates with literal text betwee...
-  - GHSA-h27x-rffw-24p4 # High: Addressable has a Regular Expression Denial of Service in Addressable templates
-  - GHSA-j82w-28jv-3pmj # Medium: Regular Expression Denial of Service in Addressable templates with certain exploded exp...
-  - GHSA-mrrj-5mhw-rcf2 # Medium: Addressable native IDNA backend truncates a host at a pct-encoded NUL when normalizing
-  - GHSA-q5vw-6v74-fg2g # Low: Addressable::Template#match and #extract take variable names from the URI, so a URI can...
-  - GHSA-qg8x-qm93-fw27 # Low: Addressable URI#request_uri returns control characters unencoded with possible HTTP req...
-  - GHSA-qq38-m9mg-xjj5 # Medium: Denial of service in Addressable URI path normalization
-  - GHSA-qrq6-rcpx-pmm6 # Medium: Addressable URI userinfo setters store delimiters raw, so the serialized URI names a di...
-  - GHSA-v6hg-69pc-4f3f # Low: Addressable URI normalization takes quadratic time on long runs of combining marks
-  - GHSA-w5p3-7836-69vh # Medium: Addressable URI normalization can turn an encoded host into a different host or port
-  - GHSA-x378-rg7m-2c49 # Low: Addressable display_uri shows a deceptive label boundary for a host label that decodes ...
-  - GHSA-xfg6-27c4-wr4r # Medium: Addressable: Regular Expression Denial of Service in templates with exploded variables ...
-  - GHSA-xj9m-f88p-5j38 # Medium: Addressable: Regular Expression Denial of Service in templates with several variables
   # aws-sdk-s3 1.60.2
   - GHSA-2xgq-q749-89fq # Medium: AWS SDK for Ruby's S3 Encryption Client has a Key Commitment Issue
-  # bcrypt 3.1.13
-  - GHSA-f27w-vcwj-c954 # Unknown: bcrypt-ruby has an Integer Overflow that Causes Zero Key-Strengthening Iterations at Co...
-  # concurrent-ruby 1.3.5
-  - GHSA-6wx8-w4f5-wwcr # Unknown: Concurrent Ruby - ReadWriteLock allows wrong-thread write release and stray read-releas...
-  - GHSA-h8w8-99g7-qmvj # High: Concurrent Ruby - `AtomicReference#update` livelocks when the stored value is `Float::NAN`
-  - GHSA-wv3x-4vxv-whpp # Medium: Concurrent Ruby - `ReentrantReadWriteLock` read-count overflow grants a write lock with...
-  # crass 1.0.6
-  - GHSA-6jxj-px6v-747w # Unknown: Deeply nested CSS blocks and functions can trigger a SystemStackError or excessive memo...
-  - GHSA-6wmf-3r64-vcwv # Unknown: Large numeric exponents cause CPU and memory denial of service
-  - GHSA-8vfg-2r28-hvhj # Unknown: Non-ASCII characters cause superlinear CPU consumption
-  - GHSA-cpc4-vxpc-8mf7 # Unknown: `preserve_hacks` incorrectly tokenizes `*` within names, enabling CSS sanitizer bypass
-  - GHSA-pq4g-8rxf-4g29 # Unknown: Incorrect tokenization of bad URLs enables CSS sanitizer bypass
-  - GHSA-r354-rvfx-wqvc # Unknown: Incorrect serialization of adjacent tokens enables CSS sanitizer bypass
-  - GHSA-wwpr-jff3-395c # Unknown: A large number of adjacent CSS comments can trigger a SystemStackError
   # devise 4.7.1
   - GHSA-57hq-95w6-v4fc # Medium: Confirmable "change email" race condition permits user to confirm email they have no ac...
   - GHSA-jp94-3292-c3xv # Medium: Devise has an Open Redirect via Unvalidated `request.referrer` in Timeoutable Session T...
@@ -107,9 +71,6 @@ ignore:
   - GHSA-mf2j-8f84-cc9q # Medium: Regular expression denial of service in Loofah's SVG local-reference check
   # mail 2.7.1
   - GHSA-mvxr-6m87-mv2q # Medium: Email address spoofing via malformed RFC 2047 encoded-words in mail
-  # msgpack 1.2.4
-  - GHSA-4mrv-5p47-p938 # Unknown: DFVULN-839 - Use-After-Free in MessagePack::Buffer#clear Enables Cross-Buffer Disclosure
-  - GHSA-73v3-wf97-vpgj # High: msgpack-ruby JRuby decoder makes uncapped header-count allocations; a 5-byte message fo...
   # net-ssh 6.1.0
   - GHSA-3x7f-q7wf-fp73 # Unknown: Shell injection via unescaped substitution in ProxyCommand and ProxyJump command templa...
   - GHSA-ggxh-cfwq-5xqc # Unknown: Pre-auth unbounded KEX packet queue leads to memory exhaustion
@@ -165,25 +126,6 @@ ignore:
   - GHSA-rf6g-xhmp-gm7v # Unknown: Accept loop retries without pausing when out of file descriptors, flooding the log
   - GHSA-x646-wp7c-h9mg # Unknown: Client that stops reading a TLS or file response holds a worker thread indefinitely
   - GHSA-xw3h-pgr9-3vg7 # Unknown: Reactor blocks on `100 Continue` writes to clients that stop reading, stalling other co...
-  # rack 2.2.21
-  - GHSA-5v64-555j-wjxm # High: Multipart parser retains parsed data in its scan buffer, allowing denial of service via...
-  - GHSA-7mqq-6cf9-v2qp # Medium: Rack has a root directory disclosure via unescaped regex interpolation in Rack::Directory
-  - GHSA-8vqr-qjwx-82mw # High: Rack's multipart parsing without Content-Length header allows unbounded chunked file up...
-  - GHSA-f7cc-57h7-qrcg # Medium: Rack: `Rack::QueryParser` separator pattern allocates ~48 bytes per space after `&`, al...
-  - GHSA-frgv-948x-h96g # Medium: Rack: `Rack::Multipart::Parser` preserves CRLF from multipart part headers in parsed pa...
-  - GHSA-h2jq-g4cq-5ppq # High: Rack::Static prefix matching can expose unintended files under the static root
-  - GHSA-mhj6-xc86-54m8 # Medium: Rack: `Rack::Directory` lists directories outside the root when `..` follows a symbolic...
-  - GHSA-mxw3-3hh2-x2mh # High: Rack has a Directory Traversal via Rack:Directory
-  - GHSA-p8x9-v4hv-2w4g # Low: Multipart boundary guard skips a leading empty or quoted `boundary` parameter, allowing...
-  - GHSA-q2ww-5357-x388 # Medium: Rack has Content-Length mismatch in Rack::Files error responses
-  - GHSA-q4qf-9j86-f5mh # Medium: Rack:: Static header_rules bypass via URL-encoded paths
-  - GHSA-qv7j-4883-hwh7 # Medium: Rack::Sendfile header-based X-Accel-Mapping regex injection enables unauthorized X-Acce...
-  - GHSA-r243-pfwh-7rpx # Low: Rack: `Rack::Multipart` extracts the boundary by substring match rather than parameter ...
-  - GHSA-v569-hp3g-36wr # Medium: Rack has quadratic complexity in Rack::Utils.select_best_encoding via wildcard Accept-E...
-  - GHSA-vgpv-f759-9wx3 # Low: Rack's greedy multipart boundary parsing can cause parser differentials and WAF bypass.
-  - GHSA-whrj-4476-wvmp # Medium: Stored XSS in Rack::Directory via javascript: filenames rendered into anchor href
-  - GHSA-wvg4-6p58-3gh3 # Medium: Rack::Static `header_rules` bypass via unnormalized dot segments in the request path
-  - GHSA-x8cg-fq8g-mxfx # Medium: Rack's multipart byte range processing allows denial of service via excessive overlappi...
   # rack-proxy 0.7.0
   - GHSA-42qh-8mx8-7wqm # Unknown: HTTP response smuggling via ambiguous backend response framing in rack-proxy 1.x
   # rails-html-sanitizer 1.4.4
@@ -195,18 +137,8 @@ ignore:
   - GHSA-j3f8-w227-4hh8 # Unknown: Ransack - quadratic-time parsing of a single search key enables unauthenticated CPU-exh...
   - GHSA-vxc9-rm8f-p56j # High: Ransack has a memory-exhaustion DoS via unbounded attribute position field in query params
   # rubyzip 1.3.0
+  - GHSA-8r6w-687c-6m4x # Medium: Opening a crafted zip file allocates memory far out of proportion to its size
+  - GHSA-fmhr-2h97-2qjq # High: Zip::File#read and Entry#get_input_stream ignore validate_entry_sizes (zip bomb)
   - GHSA-47m2-wp7j-p9vc # High: path traversal vulnerability in pre-3.4.0 rubyzip gem
   # selenium-webdriver 3.142.7
   - GHSA-4phc-fq33-39gx # High: NULL Pointer Dereference in seleniumhq/selenium
-  # websocket-driver 0.7.5
-  - GHSA-2x63-gw47-w4mm # High: Denial of service via malformed Host header
-  - GHSA-33ph-fccm-39pj # Unknown: Resource limit bypass via message compression
-  - GHSA-5qm2-87xf-x3ff # High: permessage-deflate-ruby: Memory exhaustion triggered by message decompression
-  - GHSA-7c6x-34q5-4g2j # High: Memory exhaustion after WebSocket close
-  - GHSA-8j3g-f24p-4mpw # Unknown: Memory exhaustion in HTTP header parser
-  - GHSA-ghhp-3qvg-889p # Unknown: Memory exhaustion via abuse of protocol length headers
-  - GHSA-pf93-24xc-xgxc # Critical: Message corruption and denial of service triggered by crafted client message
-  - GHSA-q3c8-h5pg-2836 # High: Excessive memory use caused by draft-75/76 buffering
-  - GHSA-xr87-hm5c-qpwp # High: Memory exhaustion when a client ignores the Close frame
-  # websocket-extensions 0.1.5
-  # GHSA-5qm2-87xf-x3ff is listed above (High): permessage-deflate-ruby: Memory exhaustion triggered by message decompression
