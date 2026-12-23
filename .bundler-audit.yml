@@ -2,9 +2,7 @@
 # Security workflow can go green and flag only NEW advisories. Each entry is an
 # advisory ID, so a new advisory for the same gem still fails the check.
 #
-# Most need newer Ruby and Rails versions to fix. Clearing this list is tracked
-# in Asana:
-# https://app.asana.com/1/25496124013636/project/1219665575005097/task/1221768797977957
+# Most need newer Ruby and Rails versions to fix.
 #
 # When a gem is upgraded past an advisory, delete its entries here.
 ---
