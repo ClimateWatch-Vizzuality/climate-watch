@@ -3,7 +3,10 @@ env:
   POSTGRES_PASSWORD: postgres
 
 name: Frontend Tests
-on: push
+on:
+  push:
+  # Also run by the staging deploy before it deploys
+  workflow_call:
 
 jobs:
   tests:
@@ -23,8 +26,8 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '12'
       - name: Set up Ruby
@@ -39,7 +42,7 @@ jobs:
 
       - name: Cache Node Modules
         id: cache-node-modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules
           key: node-modules-${{ hashFiles('yarn.lock') }}

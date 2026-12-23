@@ -1,0 +1,52 @@
+# Builds the docs site (https://climatewatch-vizzuality.github.io/climate-watch/) with
+# the same Jekyll build GitHub Pages ran on every push to develop, but only when a
+# push changes something the site renders. Needs Settings → Pages → Source set to
+# "GitHub Actions".
+name: Docs site
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - '_docs/**'
+      - '_config.yml'
+      # Jekyll turns every Markdown file into a page, not only the ones in _docs
+      - '**.md'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer run waits rather than cancelling one halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

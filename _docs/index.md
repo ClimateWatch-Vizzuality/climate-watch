@@ -9,7 +9,7 @@ permalink: /
 
 This documentation is mainly an onboarding document to Climate Watch. It is fundamentally focused on developers.
 
-- [Developers](/climate-watch/_docs/developers)
+- [Developers](/climate-watch/_docs/dev/)
 - [Data](/climate-watch/_docs/data)
 - [Local Setup](/climate-watch/_docs/local-setup)
 - [Deploy](/climate-watch/_docs/deploy)
