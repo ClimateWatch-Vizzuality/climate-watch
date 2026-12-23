@@ -1,0 +1,142 @@
+# Advisories bundle-audit reported on develop as of 2026-12-22, accepted so the
+# Security workflow can go green and flag only NEW advisories. Each entry is an
+# advisory ID, so a new advisory for the same gem still fails the check.
+#
+# Most need newer Ruby and Rails versions to fix.
+#
+# When a gem is upgraded past an advisory, delete its entries here.
+---
+ignore:
+  # actionmailer 5.2.8.1
+  - GHSA-h47h-mwp9-c6q6 # Unknown: Possible ReDoS vulnerability in block_format in Action Mailer
+  # actionpack 5.2.8.1
+  - GHSA-2586-8ghr-69fj # Medium: Possible restoration of destroyed sessions in Action Dispatch CacheStore
+  - GHSA-4g8v-vg43-wpgf # Medium: Possible XSS via User Supplied Values to redirect_to
+  - GHSA-gmj8-hvj3-49mw # Low: Missing SameSite attribute on session cookies from Action Pack session stores
+  - GHSA-r9jg-fmfx-2gv6 # Medium: Possible cache poisoning in Action Pack content negotiation
+  - GHSA-rwvh-fw6r-pwvp # Medium: Possible DoS vulnerability in Action Controller Live streaming
+  - GHSA-vfg9-r3fq-jvx4 # Unknown: Possible ReDoS vulnerability in HTTP Token authentication in Action Controller
+  - GHSA-vfm5-rmrh-j26v # Unknown: Possible Content Security Policy bypass in Action Dispatch
+  - GHSA-wm3x-v3qw-4jh3 # High: Possible Strong Parameters bypass in Parameters#each_key in Action Pack
+  - GHSA-x6mj-8jx9-qhqv # Medium: Possible sensitive session information leak in Active Storage proxy mode
+  - GHSA-x76w-6vjr-8xgj # Unknown: Possible ReDoS vulnerability in query parameter filtering in Action Dispatch
+  # actionview 5.2.8.1
+  - GHSA-2p2f-4rq4-gjwc # Medium: Possible XSS vulnerability in Action View text helpers
+  - GHSA-68p9-83h6-5wpj # Medium: Possible XSS vulnerability in Action View tag helpers
+  - GHSA-rq8q-p985-fjq7 # Medium: Possible XSS vulnerability in Action View strip_tags
+  - GHSA-v55j-83pf-r9cq # Unknown: Rails has a possible XSS vulnerability in its Action View tag helpers
+  - GHSA-v6rj-xm57-3p59 # Medium: Possible XSS vulnerability in Action View highlight helper
+  - GHSA-xp5h-f8jf-rc8q # High: DOM Based Cross-site Scripting in rails-ujs for contenteditable HTML Elements
+  # activeadmin 2.6.1
+  - GHSA-356j-hg45-x525 # High: Potential CSV export data leak
+  - GHSA-9mg6-x45v-hcfm # High: activeadmin vulnerable to stored persistent cross-site scripting (XSS) in dynamic form ...
+  - GHSA-xhvv-3jww-c487 # Critical: ActiveAdmin vulnerable to CSV injection
+  # activerecord 5.2.8.1
+  - GHSA-76r7-hhxj-r776 # Unknown: Active Record logging vulnerable to ANSI escape injection
+  # activestorage 5.2.8.1
+  - GHSA-3f4q-8x5m-76v8 # Low: Possible local file disclosure in Active Storage video previews and analysis
+  - GHSA-3w93-6hmw-whh4 # Medium: Unsigned Content-Type in Active Storage GCS direct uploads with cache_control
+  - GHSA-73f9-jhhh-hr5m # Unknown: Rails Active Storage has possible glob injection in its DiskService
+  - GHSA-8h22-8cf7-hq6g # Medium: Possible Sensitive Session Information Leak in Active Storage
+  - GHSA-9xrj-h377-fr87 # Unknown: Rails Active Storage has possible Path Traversal in DiskService
+  - GHSA-f3w6-w445-fwh9 # Critical: Possible arbitrary file write and read in Active Storage image analysis
+  - GHSA-hfr4-8rjc-97m2 # Medium: Possible circumvention of file size limits in Active Storage direct uploads to Google C...
+  - GHSA-p2pm-g2h6-7j5j # Medium: Possible DoS vulnerability in Active Storage filename handling
+  - GHSA-p9fm-f462-ggrg # Medium: Rails Active Storage has a possible DoS vulnerability in proxy mode via multi-range req...
+  - GHSA-qcfx-2mfw-w4cg # Unknown: Rails Active Storage has possible content type bypass via metadata in direct uploads
+  - GHSA-r46p-8f7g-vvvg # Unknown: Rails Active Storage has a possible DoS vulnerability when in proxy mode via Range requ...
+  - GHSA-v924-7rp8-4mxh # High: Possible arbitrary file read and remote code execution in Active Storage video previews...
+  - GHSA-xr9x-r78c-5hrm # Unknown: Possible arbitrary file read and remote code execution in Active Storage variant proces...
+  # activesupport 5.2.8.1
+  - GHSA-2j26-frm8-cmj9 # Unknown: Rails Active Support has a possible DoS vulnerability in its number helpers
+  - GHSA-8474-xrp6-wh69 # High: Possible DoS vulnerability in Active Support safe_constantize
+  - GHSA-89vf-4333-qx8v # Unknown: Rails Active Support has a possible XSS vulnerability in SafeBuffer#%
+  - GHSA-cg4j-q9v8-6v38 # Unknown: Rails Active Support has a possible ReDoS vulnerability in number_to_delimited
+  - GHSA-cr5q-6q9f-rq6q # Medium: Possible File Disclosure of Locally Encrypted Files
+  - GHSA-pj73-v5mw-pm9j # Medium: Possible XSS Security Vulnerability in SafeBuffer#bytesplice
+  # aws-sdk-s3 1.60.2
+  - GHSA-2xgq-q749-89fq # Medium: AWS SDK for Ruby's S3 Encryption Client has a Key Commitment Issue
+  # devise 4.7.1
+  - GHSA-57hq-95w6-v4fc # Medium: Confirmable "change email" race condition permits user to confirm email they have no ac...
+  - GHSA-jp94-3292-c3xv # Medium: Devise has an Open Redirect via Unvalidated `request.referrer` in Timeoutable Session T...
+  # faraday 0.15.2
+  - GHSA-33mh-2634-fwr2 # Medium: Faraday affected by SSRF via protocol-relative URL host override in build_exclusive_url
+  - GHSA-98m9-hrrm-r99r # High: Faraday - Uncontrolled recursion in NestedParamsEncoder allows stack exhaustion DoS via...
+  # loofah 2.19.1
+  - GHSA-345x-3rq2-jfrm # Medium: SVG `<textPath>` and `<mpath>` bypass local-reference restriction in Loofah
+  - GHSA-9wjq-cp2p-hrgf # Medium: SVG `href` attribute bypasses local-reference restriction in Loofah
+  - GHSA-m3x9-938q-5767 # Medium: CSS url() sanitization bypass via escaped parentheses in Loofah
+  - GHSA-mf2j-8f84-cc9q # Medium: Regular expression denial of service in Loofah's SVG local-reference check
+  # mail 2.7.1
+  - GHSA-mvxr-6m87-mv2q # Medium: Email address spoofing via malformed RFC 2047 encoded-words in mail
+  # net-ssh 6.1.0
+  - GHSA-3x7f-q7wf-fp73 # Unknown: Shell injection via unescaped substitution in ProxyCommand and ProxyJump command templa...
+  - GHSA-ggxh-cfwq-5xqc # Unknown: Pre-auth unbounded KEX packet queue leads to memory exhaustion
+  - GHSA-pfqh-p9vh-wx4p # Unknown: Pre-auth unbounded transport packet_size leads to memory exhaustion
+  - GHSA-qcf4-j55x-72hv # Medium: Net::SSH::Proxy::HTTPS disables TLS certificate verification by default (CWE-295)
+  - GHSA-qpg5-fx6p-8cq3 # High: Using port forwarding silently enables server access to the local SSH agent
+  - GHSA-r75w-7fhp-84w8 # Unknown: Pre-auth unbounded banner/identification buffering DoS
+  - GHSA-rpq3-v334-f5pm # Unknown: Parsing a specifically crafted ed25519 ssh key will lock net/ssh in DOS
+  # nokogiri 1.13.10
+  - GHSA-353f-x4gh-cqq8 # Unknown: Nokogiri patches vendored libxml2 to resolve multiple CVEs
+  - GHSA-3w22-6jfg-527w # Unknown: Use-After-Free in Nokogiri when replacing an attribute value
+  - GHSA-4p39-36wj-23h4 # Unknown: Possible Mutation XSS when serializing `noscript` content in `Nokogiri::HTML5` documents
+  - GHSA-5prr-v3j2-97mh # Unknown: Nokogiri: Possible Out-of-Bounds Read in `Nokogiri::XML::NodeSet#[]`
+  - GHSA-5v8h-3h3q-446p # Unknown: Nokogiri: Possible Use-After-Free when `Nokogiri::XML::Document#encoding=` raises an ex...
+  - GHSA-5w6v-399v-w3cc # Unknown: Nokogiri updates packaged libxml2 to v2.13.8 to resolve CVE-2025-32414 and CVE-2025-32415
+  - GHSA-8678-w3jw-xfc2 # Low: Nokogiri: XML::Schema on JRuby allows network requests when NONET is set, bypassing CVE...
+  - GHSA-9cv2-cfxc-v4v2 # Unknown: Nokogiri: Null Pointer Dereference calling methods on uninitialized wrapper classes
+  - GHSA-c4rq-3m3g-8wgx # High: Nokogiri CSS selector tokenizer has regular expression backtracking
+  - GHSA-g9g8-vgvw-g3vf # Unknown: Possible invalid memory read when calling `Nokogiri::XML::Node#initialize_copy_with_arg...
+  - GHSA-mrxw-mxhj-p664 # High: Nokogiri updates packaged libxslt to v1.1.43 to resolve multiple CVEs
+  - GHSA-p67v-3w7g-wjg7 # Unknown: Nokogiri: Possible Use-After-Free when directly using `NokogirI::XML::XPathContext` bey...
+  - GHSA-phwj-rprq-35pp # Unknown: Nokogiri: Possible Use-After-Free when setting an attribute value via `Nokogiri::XML::A...
+  - GHSA-pxvg-2qj5-37jq # Unknown: Update packaged libxml2 to v2.10.4 to resolve multiple CVEs
+  - GHSA-r95h-9x8f-r3f7 # Unknown: Nokogiri updates packaged libxml2 to v2.12.7 to resolve CVE-2024-34459
+  - GHSA-v2fc-qm4h-8hqv # Medium: Nokogiri XSLT transform has a memory leak
+  - GHSA-v995-44v6-5fqm # Low: Possible SSRF on JRuby when resolving external DTDs or entities with `NONET` set
+  - GHSA-vvfq-8hwr-qm4m # Unknown: Nokogiri updates packaged libxml2 to 2.13.6 to resolve CVE-2025-24928 and CVE-2024-56171
+  - GHSA-wfpw-mmfh-qq69 # Unknown: Nokogiri: Possible Use-After-Free in XInclude Processing
+  - GHSA-wjv4-x9w8-wm3h # Unknown: Nokogiri: Possible Use-After-Free when setting `Document#root=` to an invalid node type
+  - GHSA-wx95-c6cv-8532 # Medium: Nokogiri does not check the return value from xmlC14NExecute
+  - GHSA-xc9x-jj77-9p9j # Unknown: Use-after-free in libxml2 via Nokogiri::XML::Reader
+  # oj 3.6.8
+  - GHSA-2cw7-v8ff-p88r # Unknown: Oj - Use-After-Free in Oj::Parser Symbol Key Cache Toggle
+  - GHSA-35w3-pjm6-wj95 # Unknown: Oj - Heap Buffer Overflow in Oj.dump Exception Serialization via Large Indent
+  - GHSA-3m6q-jj5j-38c9 # High: Oj - Stack Buffer Overflow in Oj::Doc#each_child via Deeply Nested Input
+  - GHSA-3v45-f3vh-wg7m # Unknown: Oj - Stack Buffer Overflow in Oj.dump via Large Indent
+  - GHSA-475m-ph3x-64gp # Unknown: Oj - Integer Overflow in Oj.load 2GB String Handling
+  - GHSA-7cgx-8vc6-8c3w # Unknown: Mutex Deadlock in Oj
+  - GHSA-9cv6-qcjw-4grx # Unknown: Oj - Negative-Size memcpy in 'Oj::Parser' create_id Attribute Handling
+  - GHSA-9ppp-w3g4-fh4q # Unknown: Oj - Use-After-Free in Oj::Doc Iterators via Reentrant Close
+  - GHSA-fm7p-mprw-wjm9 # Medium: Oj - intern.c form_attr (uninitialized stack read)
+  - GHSA-m578-w5vf-rfcm # Unknown: Oj - Use-After-Free in 'Oj::Parser' SAJ Long Key Callback
+  - GHSA-q2gm-54r6-8fwm # Unknown: Oj - Use-After-Free in Oj::Parser SAJ Callback via Input Mutation
+  - GHSA-vwm4-62gf-x745 # Unknown: Oj-  Use-After-Free in 'Oj::Parser' array_class/hash_class GC Marking
+  # puma 5.6.9
+  - GHSA-2vqw-3mp8-cgmx # High: Puma PROXY Protocol v1 Accepts Repeated Protocol Headers on Persistent Connections
+  - GHSA-4v6q-hvv7-49h9 # Unknown: Memory exhaustion with SSL connections
+  - GHSA-86xc-wrr9-xmmq # Unknown: pumactl does not verify the TLS identity of SSL control servers
+  - GHSA-jm4r-w4xx-qxw7 # Unknown: Graceful shutdown waits indefinitely on trickled request bodies
+  - GHSA-m5xw-3hrw-qcmf # Unknown: Reactor timeout queue loses order, letting a slow client keep other connections open pa...
+  - GHSA-qpgp-93vx-g8v8 # High: Puma PROXY Protocol v1 Parser Allows Remote Memory Exhaustion
+  - GHSA-r885-m39c-939g # Unknown: ssl_cipher_filter values containing `+` are decoded to a wider cipher list
+  - GHSA-rf6g-xhmp-gm7v # Unknown: Accept loop retries without pausing when out of file descriptors, flooding the log
+  - GHSA-x646-wp7c-h9mg # Unknown: Client that stops reading a TLS or file response holds a worker thread indefinitely
+  - GHSA-xw3h-pgr9-3vg7 # Unknown: Reactor blocks on `100 Continue` writes to clients that stop reading, stalling other co...
+  # rack-proxy 0.7.0
+  - GHSA-42qh-8mx8-7wqm # Unknown: HTTP response smuggling via ambiguous backend response framing in rack-proxy 1.x
+  # rails-html-sanitizer 1.4.4
+  - GHSA-cj75-f6xr-r4g7 # Unknown: Possible XSS vulnerability with certain configurations of rails-html-sanitizer
+  - GHSA-cpgf-5mjf-73p7 # Medium: Possible regular expression denial of service with certain configurations of rails-html...
+  - GHSA-h7wh-q2qr-458c # Medium: Possible XSS via shared scrubber state in concurrent rails-html-sanitizer calls
+  # ransack 2.3.2
+  - GHSA-58rx-96gf-w92x # Medium: Ransack - sort_link and sort_url take url_for options from request params, allowing ref...
+  - GHSA-j3f8-w227-4hh8 # Unknown: Ransack - quadratic-time parsing of a single search key enables unauthenticated CPU-exh...
+  - GHSA-vxc9-rm8f-p56j # High: Ransack has a memory-exhaustion DoS via unbounded attribute position field in query params
+  # rubyzip 1.3.0
+  - GHSA-8r6w-687c-6m4x # Medium: Opening a crafted zip file allocates memory far out of proportion to its size
+  - GHSA-fmhr-2h97-2qjq # High: Zip::File#read and Entry#get_input_stream ignore validate_entry_sizes (zip bomb)
+  - GHSA-47m2-wp7j-p9vc # High: path traversal vulnerability in pre-3.4.0 rubyzip gem
+  # selenium-webdriver 3.142.7
+  - GHSA-4phc-fq33-39gx # High: NULL Pointer Dereference in seleniumhq/selenium

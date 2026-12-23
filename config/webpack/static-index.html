@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <!--
+      Must come first. Rails sends charset=utf-8 in the Content-Type header;
+      static hosts like Amplify don't, and without it Chrome reads the bundle
+      as Windows-1252 and fails with "SyntaxError: Invalid or unexpected token".
+    -->
+    <meta charset="utf-8">
+
+    <!--
+      Page shell for the static build (config/webpack/static.js). It mirrors
+      app/views/layouts/application.html.erb, minus what needs a server:
+      - per-page title, description and share image (seo_helper.rb); the app
+        still sets the title in the browser as you navigate
+      - the visitor's country from MaxMind (geolocation_meta_tag), so every
+        visitor gets the default map borders
+      - CrazyEgg, OneSignal and Hotjar, so previews don't count as real visits
+      HtmlWebpackPlugin adds the main script and stylesheet.
+    -->
+    <title>Climate Data for Action | Climate Watch | Emissions and Policies</title>
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" type="image/png" href="/favicons/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-192x192.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-144x144.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-96x96.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-72x72.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-48x48.png">
+    <link rel="icon" type="image/png" href="/favicons/android-icon-36x36.png">
+    <link rel="manifest" href="/favicons/manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="/favicons/ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, height=device-height" />
+
+    <!--
+      Rails fills this in with the visitor's country (geolocation_meta_tag), and
+      app/data/world-50m-paths.js uses it to choose country-specific map borders.
+      The map breaks if the tag is missing; empty gives the default borders.
+    -->
+    <meta name="cw-user-country" content="">
+
+    <!-- Previews must stay out of search results. -->
+    <meta name="robots" content="noindex">
+
+    <meta name="description" content="Climate Watch is an open online platform designed to empower users with the climate data, visualizations and resources they need to gather insights on national and global progress on climate change, sustainable development, and help advance the goals of the Paris Agreement." />
+
+    <script>
+      // Rails adds these only on /contained and /embed pages (ApplicationController#index).
+      if (/contained|embed/.test(window.location.pathname)) {
+        document.write(
+          '<script src="https://cdn.jsdelivr.net/npm/iframe-resizer@3.5.1/js/iframeResizer.contentWindow.min.js"><\/script>' +
+          '<script src="https://ndcpartnership.org/sites/all/themes/ndcp_v2/js/iframeHelper.js"><\/script>'
+        );
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
