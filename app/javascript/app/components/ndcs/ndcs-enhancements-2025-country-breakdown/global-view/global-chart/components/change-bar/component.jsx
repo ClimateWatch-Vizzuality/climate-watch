@@ -23,6 +23,7 @@ const ChangeBarComponent = ({
   height,
   value,
   legend,
+  legendOffsetX = 0,
   color,
   offset,
   connectingLines,
@@ -264,7 +265,7 @@ const ChangeBarComponent = ({
               height
             }}
             position={{
-              x: position.x + CHANGE_BAR_WIDTH / 2,
+              x: position.x + CHANGE_BAR_WIDTH / 2 + legendOffsetX,
               y: 25 + position.y + height + idx * 16
             }}
           />
@@ -286,6 +287,7 @@ ChangeBarComponent.propTypes = {
   upperLimitTooltipId: PropTypes.string,
   lowerLimitTooltipId: PropTypes.string,
   legend: PropTypes.string,
+  legendOffsetX: PropTypes.number,
   color: PropTypes.string,
   offset: PropTypes.number,
   displayLimitCircles: PropTypes.bool,

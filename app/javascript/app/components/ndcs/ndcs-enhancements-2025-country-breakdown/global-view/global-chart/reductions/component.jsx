@@ -4,6 +4,9 @@ import { chartConfigPropTypes } from '../../index';
 import { ChangeBarComponent } from '../components';
 import { TOOLTIPS } from '../constants';
 
+// Room the labels under 2030 and 2035 need between the two years
+const LABELS_GAP = 128;
+
 const ADDITIONAL_REDUCTIONS_YEAR = 2035;
 
 const LIMITS_DISPLAY_OFFSETS = {
@@ -26,6 +29,9 @@ const ReductionsComponent = ({ chartConfig = {} }) => {
       `${allData?.isConditionalNDC ? 'conditional' : 'unconditional'} NDCs`
     ],
     color: '#999C9F',
+    // In a narrow chart 2030 and 2035 are closer than the two labels are
+    // wide: the 2030 label moves left by what is missing.
+    legendOffsetX: Math.min(0, scales.x(2035) - scales.x(2030) - LABELS_GAP),
     position: {
       x: scales.x(2030),
       y: scales.y(reductionsData?.[ADDITIONAL_REDUCTIONS_YEAR]?.actual)
@@ -77,6 +83,7 @@ const ReductionsComponent = ({ chartConfig = {} }) => {
         value={baseReductions?.value}
         valueFormat={baseReductions?.valueFormat}
         legend={baseReductions?.legend}
+        legendOffsetX={baseReductions?.legendOffsetX}
         color={baseReductions?.color}
         displayArrow={false}
         connectingLines={baseReductions?.connectingLines}

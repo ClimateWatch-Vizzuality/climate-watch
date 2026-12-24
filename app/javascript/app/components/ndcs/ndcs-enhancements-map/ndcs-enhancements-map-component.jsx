@@ -19,6 +19,8 @@ import NDCSEnhancementsTooltip from 'components/ndcs/ndcs-enhancements-map/ndcs-
 import blueCheckboxTheme from 'styles/themes/checkbox/blue-checkbox.scss';
 import { Link } from 'react-router-dom';
 import { ENHANCEMENT_LABEL_SLUGS, INDICATOR_SLUGS } from 'data/constants';
+import ExploreMapEmbed from 'components/ndcs/shared/explore-map-embed';
+import { getEmbedConfig } from 'utils/embed';
 import styles from './ndcs-enhancements-map-styles.scss';
 
 const renderButtonGroup = (
@@ -141,16 +143,17 @@ const NDCSEnhancementsMap = ({
   metadata
 }) => {
   // eslint-disable-next-line react/prop-types
-  const renderMap = ({ isTablet, png }) => (
+  const renderMap = ({ isTablet, png, embed }) => (
     <Map
       paths={paths}
       tooltipId={TOOLTIP_ID}
       onCountryEnter={handleCountryEnter}
       onCountryFocus={handleCountryEnter}
       onCountryClick={handleCountryClick}
-      zoomEnable={!png}
+      zoomEnable={!png && !embed}
+      dragEnable={!embed}
       customCenter={!isTablet ? [10, -10] : null}
-      className={styles.map}
+      className={cx(styles.map, { [styles.embedMap]: embed })}
     />
   );
   const renderMapLegend = isPNG => (
@@ -181,6 +184,107 @@ const NDCSEnhancementsMap = ({
       </div>
     </div>
   );
+  const renderModalsAndProviders = () => (
+    <React.Fragment>
+      <ModalPngDownload id={pngDownloadId} title="NDC enhancements">
+        {renderMap({ isTablet: true, png: true })}
+        <div className={styles.pngLegendAndSummary}>
+          {indicator && renderMapLegend(true)}
+          <div className={styles.pngSummary}>
+            {!loading && summaryData && renderSummaryItems(true)}
+          </div>
+        </div>
+      </ModalPngDownload>
+      <ModalMetadata />
+      <NDCSPreviousComparisonProvider />
+      <CountriesDocumentsProvider />
+      <NdcsProvider
+        overrideFilter
+        indicatorSlugs={[
+          INDICATOR_SLUGS.enhancements,
+          INDICATOR_SLUGS.emissions,
+          'ndce_compare',
+          'ndce_statement',
+          'ndce_source',
+          'ndce_date'
+        ]}
+      />
+      <MetadataProvider source="2020_ndc" />
+    </React.Fragment>
+  );
+
+  const embedConfig = getEmbedConfig();
+  if (embedConfig.isStreamlined) {
+    const summaryKeys = [
+      ENHANCEMENT_LABEL_SLUGS.SUBMITTED_2020,
+      ENHANCEMENT_LABEL_SLUGS.ENHANCED_MITIGATION
+    ];
+    return (
+      <ExploreMapEmbed
+        title="2020 NDC Tracker"
+        subtitle="New or updated NDC submissions for World"
+        analyticsName="Ndcs"
+        onInfoClick={handleInfoClick}
+        onDownloadClick={handlePngDownloadModal}
+        loading={loading}
+        sideFirst
+        map={
+          <div className={styles.embedContainerMap}>
+            {renderMap({ isTablet: true, embed: true })}
+            {!loading && tooltipValues && (
+              <NDCSEnhancementsTooltip
+                id={TOOLTIP_ID}
+                tooltipValues={tooltipValues}
+              />
+            )}
+          </div>
+        }
+        mapOptions={
+          embedConfig.showFilters &&
+          !loading && (
+            <CheckInput
+              theme={blueCheckboxTheme}
+              label="Show which new NDCs reduce total emissions from previous NDC"
+              checked={checked}
+              onChange={() => handleOnChangeChecked(!checked)}
+            />
+          )
+        }
+        legend={
+          indicator && (
+            <div className={styles.embedSide}>
+              {summaryData && (
+                <div className={styles.embedSummary}>
+                  {summaryKeys.map(key => {
+                    const datum = summaryData[key].countries;
+                    return (
+                      <div key={key} className={styles.embedSummaryItem}>
+                        <span
+                          className={styles.embedSummaryValue}
+                          style={{ color: datum.opts.color }}
+                        >
+                          {datum.opts.prefix}
+                          {datum.value}
+                        </span>
+                        <span
+                          className={styles.embedSummaryLabel}
+                          dangerouslySetInnerHTML={{ __html: datum.opts.label }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {renderMapLegend(true)}
+            </div>
+          )
+        }
+      >
+        {renderModalsAndProviders()}
+      </ExploreMapEmbed>
+    );
+  }
+
   return (
     <div className={styles.ndcTracker}>
       <TabletLandscape>
@@ -237,30 +341,7 @@ const NDCSEnhancementsMap = ({
                 {indicator && renderMapLegend()}
               </div>
             </div>
-            <ModalPngDownload id={pngDownloadId} title="NDC enhancements">
-              {renderMap({ isTablet: true, png: true })}
-              <div className={styles.pngLegendAndSummary}>
-                {indicator && renderMapLegend(true)}
-                <div className={styles.pngSummary}>
-                  {!loading && summaryData && renderSummaryItems(true)}
-                </div>
-              </div>
-            </ModalPngDownload>
-            <ModalMetadata />
-            <NDCSPreviousComparisonProvider />
-            <CountriesDocumentsProvider />
-            <NdcsProvider
-              overrideFilter
-              indicatorSlugs={[
-                INDICATOR_SLUGS.enhancements,
-                INDICATOR_SLUGS.emissions,
-                'ndce_compare',
-                'ndce_statement',
-                'ndce_source',
-                'ndce_date'
-              ]}
-            />
-            <MetadataProvider source="2020_ndc" />
+            {renderModalsAndProviders()}
           </div>
         )}
       </TabletLandscape>

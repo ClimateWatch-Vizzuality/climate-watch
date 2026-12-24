@@ -28,6 +28,18 @@
     margin: 24px 0;
   }
 
+  .embedSwitch {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 8px;
+
+    // phone: the two options do not fit side by side at full size
+    @media (max-width: 480px) {
+      margin: 0 -40px;
+      transform: scale(0.78);
+    }
+  }
+
   .tagsContainer {
     @media #{$mobile-only} {
       margin-left: 0;

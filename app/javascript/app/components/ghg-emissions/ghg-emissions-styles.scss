@@ -151,3 +151,57 @@ $min-height: 500px;
     margin-bottom: $logos-top-bottom-margin;
   }
 }
+
+// Streamlined embed
+.embedFilters {
+  margin-bottom: 12px;
+}
+
+// Without filters the legend only names the series, so it wraps instead of
+// scrolling sideways and takes just the room it needs.
+.embedLockedLegend {
+  :global {
+    [class*='legend-chart-styles_legendChart'] {
+      height: auto;
+      min-height: 0;
+      margin-top: 8px;
+    }
+
+    [class*='legend-chart-styles_legendContainer'],
+    [class*='legend-chart-styles_tagsContainer'] {
+      height: auto;
+      min-height: 0;
+    }
+
+    [class*='legend-chart-styles_tagsWrapper'] {
+      position: static;
+      height: auto;
+      overflow: visible;
+    }
+
+    ul[class*='legend-chart-styles_tags'] {
+      position: static;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+// Short iframes: the legend goes back to one row that scrolls sideways, so
+// the chart keeps a readable height.
+@media (max-height: 480px) {
+  .embedLockedLegend :global {
+    [class*='legend-chart-styles_tagsWrapper'] {
+      overflow-x: auto;
+    }
+
+    ul[class*='legend-chart-styles_tags'] {
+      flex-wrap: nowrap;
+    }
+  }
+}
+
+// Image dialog: the chart component reserves room for a legend of its own,
+// which stays empty because the legend is drawn right below it.
+.pngChart :global([class*='cw__chart-styles_legend']) {
+  display: none;
+}

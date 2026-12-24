@@ -64,3 +64,38 @@ $close-position: 35px;
 :global .ReactModal__Body--open {
   overflow: hidden;
 }
+
+// Inside a redesigned embed the dialog shares a small iframe with the chart:
+// short header, and no taller than its content.
+:global(.cw-streamlined-embed) {
+  .modal {
+    top: auto;
+    width: calc(100% - 24px);
+    max-width: 770px;
+    height: auto;
+    max-height: calc(100vh - 24px);
+  }
+
+  .header {
+    min-height: 0;
+    padding: 14px 20px 0;
+  }
+
+  .headerTitle {
+    margin: 0 0 12px;
+    padding-right: 48px;
+    font-size: $font-size-m;
+    line-height: 1.4;
+  }
+
+  .closeBtn {
+    top: 8px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .modalContent {
+    padding: 16px 20px;
+  }
+}

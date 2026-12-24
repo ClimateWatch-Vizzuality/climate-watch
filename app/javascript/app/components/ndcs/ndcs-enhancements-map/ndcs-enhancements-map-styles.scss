@@ -240,3 +240,73 @@
   white-space: nowrap;
   font-style: italic;
 }
+
+// Streamlined embed (components/ndcs/shared/explore-map-embed)
+.embedMap > svg {
+  min-height: 0;
+}
+
+.embedContainerMap {
+  position: relative;
+
+  :global(.rsm-svg) {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.embedSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 40px;
+  max-width: 100%;
+
+  // (three classes so these outrank the shared embed and legend rules)
+  > .legend.isPNG,
+  > .embedSummary.embedSummary {
+    padding: 0;
+  }
+
+  .legend {
+    max-width: 260px;
+
+    li {
+      padding: 2px 0;
+    }
+
+    ul {
+      margin-top: 0;
+    }
+  }
+}
+
+.embedSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+}
+
+.embedSummaryItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.embedSummaryValue {
+  flex: 0 0 auto;
+  min-width: 1.9em;
+  // grows with the iframe, as the figures of the site's tracker do
+  font-size: clamp(30px, 3.8vw, 54px);
+  line-height: 1;
+  font-weight: $font-weight-bold;
+  text-align: right;
+}
+
+.embedSummaryLabel {
+  font-size: $font-size-s;
+  line-height: 1.35;
+}

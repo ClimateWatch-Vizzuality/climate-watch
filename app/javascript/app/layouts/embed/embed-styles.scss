@@ -3,56 +3,81 @@
 $footer-height: 65px;
 
 .embed {
+  display: flex;
+  flex-direction: column;
   max-width: 100%;
   overflow: auto;
   margin: 0;
-  border: solid 1px $gray1;
   height: 100%;
   background-color: $white;
 
   &.embedNdcp {
+    display: block;
     height: initial;
-    border: none;
   }
 }
 
-.hasFooter {
-  padding: 0 auto $footer-height;
+.visiblePart,
+.fullWidth {
+  height: 100%;
+}
+
+// the host page cuts the iframe: scroll sideways inside what is on screen
+.visiblePart.cut {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// stays at the left edge of what is on screen while the embed scrolls
+.scrollHint {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 4px 16px;
+  font-size: $font-size-xs;
+  color: $theme-color-light;
+  background-color: $white;
+  text-align: right;
+}
+
+.embedStreamlined {
+  max-width: 100%;
+  margin: 0;
+  background-color: $white;
 }
 
 .embedContent {
+  flex: 1 0 auto;
   overflow: hidden;
   margin-top: $gutter-padding;
+  margin-bottom: 0;
+}
+
+.embedNdcp .embedContent {
   margin-bottom: $gutter-padding;
 }
 
+// Same place and size as the logo of the redesigned embeds
+// (components/embed-frame): bottom right, on white.
 .footer {
-  position: fixed;
-  bottom: 1px;
-  left: 1px;
-  right: 1px;
+  // stays in view while a tall module scrolls inside the iframe
+  position: sticky;
+  bottom: 0;
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  background-color: $white;
   justify-content: flex-end;
-  text-align: right;
-  background-color: $gray3;
-  padding: 10px $gutter-padding / 2;
-  color: $theme-color;
-  line-height: $line-height-medium;
-
-  @media #{$tablet-portrait} {
-    height: $footer-height;
-    padding: 0 $gutter-padding;
-    align-items: center;
-    flex-direction: row;
-    justify-content: flex-end;
-  }
+  padding: 4px 16px 8px;
+  line-height: 0;
 }
 
 .logo {
-  margin-left: 0.5em;
-  margin-bottom: -0.1em;
-  width: 10em;
-  height: 1em;
+  width: 180px;
+  height: 18px;
+
+  @media (max-width: 420px) {
+    width: 140px;
+    height: 14px;
+  }
 }

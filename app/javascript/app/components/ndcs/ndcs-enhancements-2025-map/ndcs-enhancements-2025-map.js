@@ -6,6 +6,7 @@ import qs from 'query-string';
 import { handleAnalytics } from 'utils/analytics';
 import { isCountryIncluded } from 'app/utils';
 import { getLocationParamUpdated } from 'utils/navigation';
+import { navigateFromChart } from 'utils/embed';
 import { europeSlug, europeanCountries } from 'app/data/european-countries';
 
 import { actions as modalActions } from 'components/modal-metadata';
@@ -131,7 +132,7 @@ class NDCSEnhancements2025MapContainer extends PureComponent {
 
     const iso = geography.properties && geography.properties.id;
     if (iso && isCountryIncluded(isoCountries, iso)) {
-      history.push(compareLinks[iso].link);
+      navigateFromChart(history, compareLinks[iso].link);
       handleAnalytics(
         '2025 NDC Enhancements Map',
         'Use link to compare enhancements',

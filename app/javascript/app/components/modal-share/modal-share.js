@@ -10,15 +10,36 @@ import actions from './modal-share-actions';
 import reducers, { initialState } from './modal-share-reducers';
 import Component from './modal-share-component';
 
-const mapStateToProps = (state, { shouldEmbedQueryParams = true }) => {
+const DEFAULT_EMBED_HEIGHT = 600;
+
+const mapStateToProps = (
+  state,
+  {
+    shouldEmbedQueryParams = true,
+    embedTitle,
+    embedHeight = DEFAULT_EMBED_HEIGHT
+  }
+) => {
   const { isOpen: isModalOpen, sharePath } = state.modalShare;
   const { origin, pathname, search, hash } = location;
   const queryParams = shouldEmbedQueryParams ? search + hash : '';
   const embedUri = `/embed${sharePath ||
     pathname.replace('/embed', '').replace('/contained', '')}`;
   const url = `${origin}${embedUri}${encodeURIComponent(queryParams)}`;
-  const copyUrl = () => copy(url);
-  const iframeCode = `<iframe src="${url}" frameborder="0" style="height: 600px; width: 1230px"></iframe>`;
+  // The address to paste keeps its query as it is; `url` above, with the query
+  // encoded, is the one that goes inside the links to other sites.
+  const embedUrl = `${origin}${embedUri}${queryParams}`;
+  const copyUrl = () => copy(embedUrl);
+  // 100% wide so the embed follows the column of the page that hosts it; the
+  // height is one at which the module shows whole in a text column.
+  const title = `Climate Watch${embedTitle ? `: ${embedTitle}` : ''}`.replace(
+    /"/g,
+    '&quot;'
+  );
+  const iframeCode = `<iframe src="${embedUrl.replace(
+    /"/g,
+    '%22'
+  )}" title="${title}" frameborder="0" allow="clipboard-write" style="width: 100%; height: ${embedHeight}px;"></iframe>`;
   const copyCode = () => copy(iframeCode);
   const shareMenuOptions = [
     {

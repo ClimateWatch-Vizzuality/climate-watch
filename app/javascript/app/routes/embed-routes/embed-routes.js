@@ -24,21 +24,26 @@ import NDCSExploreMap from 'components/ndcs/ndcs-explore-map';
 import NDCOverviewSection from 'components/ndcs/ndcs-overview-section';
 import KeyVisualizationsTable from 'components/key-visualizations/key-visualizations-table';
 
+// Routes marked `streamlined` use the redesigned embed (see utils/embed.js):
+// title, subtitle and icons on top, no filters unless asked for in the URL.
 export default [
   {
     path: '/embed/2020-ndc-tracker',
     component: NDCSEnhancementsMap,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/ndc-tracker',
     component: NDCS2025EnhancementsMap,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/ndcs/global-emissions-reductions',
     component: NDCS2025EnhancementsGlobalView,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/ndcs/country-emissions-reductions',
@@ -48,22 +53,36 @@ export default [
   {
     path: '/embed/lts-explore',
     component: LTSExploreMap,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/net-zero-tracker',
     component: NetZeroMap,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/ndcs-explore',
     component: NDCSExploreMap,
-    exact: true
+    exact: true,
+    streamlined: true
+  },
+  {
+    // Old address of the NDC explorer map. Pages that still embed it get
+    // the current module with the same selection.
+    path: '/embed/ndcs',
+    exact: true,
+    component: ({ location }) =>
+      createElement(Redirect, {
+        to: { pathname: '/embed/ndcs-explore', search: location.search }
+      })
   },
   {
     path: '/embed/ghg-emissions',
     component: GhgEmissionsGraph,
-    exact: true
+    exact: true,
+    streamlined: true
   },
   {
     path: '/embed/compare-ghg-chart',

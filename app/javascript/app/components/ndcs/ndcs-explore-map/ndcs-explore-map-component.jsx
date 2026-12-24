@@ -34,6 +34,9 @@ import NDCSExploreProvider from 'providers/ndcs-explore-provider';
 import NDCSPreviousComparisonProvider from 'providers/ndcs-previous-comparison-provider';
 import DocumentsProvider from 'providers/documents-provider';
 import MetadataProvider from 'providers/metadata-provider';
+import ExploreMapEmbed from 'components/ndcs/shared/explore-map-embed';
+import PngSide from 'components/ndcs/shared/explore-map-embed/png-side';
+import { getEmbedConfig, getEmbedSubtitle } from 'utils/embed';
 
 import { SEO_PAGES } from 'data/seo';
 
@@ -234,8 +237,58 @@ function NDCSExploreMap(props) {
     );
   };
 
+  const renderFilters = () => (
+    <React.Fragment>
+      <Dropdown
+        label="Document"
+        placeholder="Select a Document"
+        options={documents}
+        onValueChange={handleDocumentChange}
+        value={selectedDocument}
+        hideResetButton
+        plain
+        showTooltip={
+          selectedDocument &&
+          selectedDocument.label &&
+          selectedDocument.label.length > 14
+        }
+        noAutoSort
+      />
+      <Dropdown
+        label="Category"
+        placeholder="Select a category"
+        options={categories}
+        onValueChange={handleCategoryChange}
+        value={selectedCategory}
+        hideResetButton
+        plain
+        disabled={loading}
+        showTooltip={
+          selectedCategory &&
+          selectedCategory.label &&
+          selectedCategory.label.length > 14
+        }
+      />
+      <MultiLevelDropdown
+        key="indicator"
+        label="Indicator"
+        options={indicators || []}
+        values={selectedIndicator ? [selectedIndicator] : []}
+        disabled={loading}
+        onChange={handleIndicatorChange}
+      />
+      <GhgMultiselectDropdown
+        label={'Location'}
+        groups={LOCATION_GROUPS}
+        options={locations || []}
+        values={selectedLocations || []}
+        onSelectionChange={handleLocationsChange}
+      />
+    </React.Fragment>
+  );
+
   // eslint-disable-next-line react/prop-types
-  const renderMap = ({ isTablet, png }) => {
+  const renderMap = ({ isTablet, png, embed }) => {
     const customCenter = isTablet ? [22, 20] : [10, 20];
     return (
       <Map
@@ -244,15 +297,97 @@ function NDCSExploreMap(props) {
         onCountryClick={handleCountryClick}
         onCountryEnter={handleCountryEnter}
         onCountryFocus={handleCountryEnter}
-        zoomEnable={!png}
+        zoomEnable={!png && !embed}
+        dragEnable={!embed}
         customCenter={customCenter}
         theme={newMapTheme}
-        className={styles.map}
+        className={cx(styles.map, { [styles.embedMap]: embed })}
       />
     );
   };
 
   const TOOLTIP_ID = 'ndcs-map-tooltip';
+
+  const renderEUCheckbox = () => (
+    <CheckInput
+      theme={blueCheckboxTheme}
+      label="Visualize individual submissions of EU Members on the map"
+      checked={checked}
+      onChange={() => handleOnChangeChecked(!checked)}
+    />
+  );
+
+  const renderModalsAndProviders = () => (
+    <React.Fragment>
+      <ModalMetadata />
+      <ModalPngDownload
+        id={pngDownloadId}
+        title="NDC Explorer"
+        selectionSubtitle={pngSelectionSubtitle}
+      >
+        {renderMap({ isTablet: true, png: true })}
+        {getEmbedConfig().isStreamlined ? (
+          <PngSide
+            legend={
+              legendData && renderLegend(legendData, emissionsCardData, true)
+            }
+            emissionsCardData={emissionsCardData}
+            theme={{ pieChart: styles.pieChart }}
+          />
+        ) : (
+          legendData && renderLegend(legendData, emissionsCardData, true)
+        )}
+      </ModalPngDownload>
+      <DocumentsProvider />
+      <MetadataProvider source="ndc_cw" />
+      <React.Fragment>
+        <NDCSExploreProvider
+          document={selectedDocument && selectedDocument.value}
+          subcategory={selectedCategory && selectedCategory.value}
+        />
+        <NDCSPreviousComparisonProvider
+          document={selectedDocument && selectedDocument.value}
+        />
+      </React.Fragment>
+    </React.Fragment>
+  );
+
+  if (getEmbedConfig().isStreamlined) {
+    return (
+      <ExploreMapEmbed
+        title="NDC Commitments"
+        subtitle={getEmbedSubtitle(
+          selectedIndicator && selectedIndicator.label,
+          (selectedLocations || []).map(l => l.label)
+        )}
+        analyticsName="NDC Explore"
+        onInfoClick={handleInfoClick}
+        onDownloadClick={handlePngDownloadModal}
+        loading={loading}
+        filters={<div className={styles.embedFilters}>{renderFilters()}</div>}
+        map={
+          <div ref={tooltipParentRef}>
+            {renderMap({ isTablet: true, embed: true })}
+            {countryData && (
+              <ExploreMapTooltip
+                id={TOOLTIP_ID}
+                isTablet
+                countryData={countryData}
+                handleCountryClick={handleCountryClick}
+                tooltipValues={tooltipValues}
+              />
+            )}
+          </div>
+        }
+        mapOptions={renderEUCheckbox()}
+        legend={legendData && renderLegend(legendData, emissionsCardData)}
+        donut={emissionsCardData && renderDonutChart()}
+      >
+        {renderModalsAndProviders()}
+      </ExploreMapEmbed>
+    );
+  }
+
   return (
     <div>
       <SEOTags
@@ -277,51 +412,7 @@ function NDCSExploreMap(props) {
                       })}
                       data-tour="ndc-explore-02"
                     >
-                      <Dropdown
-                        label="Document"
-                        placeholder="Select a Document"
-                        options={documents}
-                        onValueChange={handleDocumentChange}
-                        value={selectedDocument}
-                        hideResetButton
-                        plain
-                        showTooltip={
-                          selectedDocument &&
-                          selectedDocument.label &&
-                          selectedDocument.label.length > 14
-                        }
-                        noAutoSort
-                      />
-                      <Dropdown
-                        label="Category"
-                        placeholder="Select a category"
-                        options={categories}
-                        onValueChange={handleCategoryChange}
-                        value={selectedCategory}
-                        hideResetButton
-                        plain
-                        disabled={loading}
-                        showTooltip={
-                          selectedCategory &&
-                          selectedCategory.label &&
-                          selectedCategory.label.length > 14
-                        }
-                      />
-                      <MultiLevelDropdown
-                        key="indicator"
-                        label="Indicator"
-                        options={indicators || []}
-                        values={selectedIndicator ? [selectedIndicator] : []}
-                        disabled={loading}
-                        onChange={handleIndicatorChange}
-                      />
-                      <GhgMultiselectDropdown
-                        label={'Location'}
-                        groups={LOCATION_GROUPS}
-                        options={locations || []}
-                        values={selectedLocations || []}
-                        onSelectionChange={handleLocationsChange}
-                      />
+                      {renderFilters()}
                     </div>
                     {isTablet &&
                       renderButtonGroup(
@@ -370,12 +461,7 @@ function NDCSExploreMap(props) {
                       <span data-tour="ndc-explore-04">
                         {renderMap({ isTablet })}
                       </span>
-                      <CheckInput
-                        theme={blueCheckboxTheme}
-                        label="Visualize individual submissions of EU Members on the map"
-                        checked={checked}
-                        onChange={() => handleOnChangeChecked(!checked)}
-                      />
+                      {renderEUCheckbox()}
                       {countryData && (
                         <ExploreMapTooltip
                           id={TOOLTIP_ID}
@@ -399,26 +485,7 @@ function NDCSExploreMap(props) {
           </div>
         )}
       </TabletLandscape>
-      <ModalMetadata />
-      <ModalPngDownload
-        id={pngDownloadId}
-        title="NDC Explorer"
-        selectionSubtitle={pngSelectionSubtitle}
-      >
-        {renderMap({ isTablet: true, png: true })}
-        {legendData && renderLegend(legendData, emissionsCardData, true)}
-      </ModalPngDownload>
-      <DocumentsProvider />
-      <MetadataProvider source="ndc_cw" />
-      <React.Fragment>
-        <NDCSExploreProvider
-          document={selectedDocument && selectedDocument.value}
-          subcategory={selectedCategory && selectedCategory.value}
-        />
-        <NDCSPreviousComparisonProvider
-          document={selectedDocument && selectedDocument.value}
-        />
-      </React.Fragment>
+      {renderModalsAndProviders()}
     </div>
   );
 }
