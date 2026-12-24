@@ -10,7 +10,7 @@ export default [
   },
   {
     path: '/ndcs-explore',
-    label: 'Explore NDCS',
+    label: 'Explore NDCs',
     activeId
   },
   {

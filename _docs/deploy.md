@@ -33,6 +33,41 @@ Your AWS SSO role is what grants access. Before running it:
 - connect to the server once with `ssh` so its host key is in `~/.ssh/known_hosts`
 - set `CW_STAGING_INSTANCE_ID` in `.env`
 
+### GitHub Actions (staging)
+
+The [Deploy staging workflow](https://github.com/ClimateWatch-Vizzuality/climate-watch/actions/workflows/deploy-staging.yml)
+runs the same Capistrano deploy, for `develop` only. For now it only runs by
+hand: on the Actions tab, choose **Run workflow**. It doesn't run the tests
+first. Pushes to `develop` don't deploy staging. To put another branch on
+staging, use `just deploy-staging <branch>`.
+
+This is a temporary testing step. Deploying every push to `develop` once Tests
+and Frontend Tests pass is already in the workflow, commented out.
+
+Only one deploy runs at a time. A running deploy is never cancelled, and of the
+runs waiting, only the newest goes ahead.
+
+Access works like `just deploy-staging`, without AWS keys stored in GitHub. The
+job logs in to AWS with GitHub OIDC: it assumes the
+`climatewatch-github-deploy-staging` IAM role (`infrastructure/github_actions.tf`)
+and gets AWS credentials that last about an hour. That role can only push an SSH
+key to the staging server, as `ubuntu`, through EC2 Instance Connect, and only
+jobs that run in this repo's `staging` environment can use it.
+
+The `staging` environment (Settings → Environments) holds:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `AWS_DEPLOY_ROLE_ARN` | variable | Terraform output `github_deploy_staging_role_arn` |
+| `CW_STAGING_HOST_KEYS` | variable | The server's SSH host keys, one `type key` per line (from `/etc/ssh/ssh_host_*_key.pub` on the server) |
+| `CW_STAGING_HOST` | secret | Same as in `.env` |
+| `CW_STAGING_INSTANCE_ID` | secret | Same as in `.env` |
+
+The host and instance ID are secrets so they're masked in the public logs. The
+environment only allows deploys from workflows running on `develop`. After the
+deploy, the job checks that staging answers (a 401 from the app's basic auth
+counts as up).
+
 ### `just rollback-staging`
 
 Runs `cap staging deploy:rollback` the same way, switching staging back to the
