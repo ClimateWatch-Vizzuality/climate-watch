@@ -13,6 +13,7 @@ This documentation is mainly an onboarding document to Climate Watch. It is fund
 - [Data](/climate-watch/_docs/data)
 - [Local Setup](/climate-watch/_docs/local-setup)
 - [Deploy](/climate-watch/_docs/deploy)
+- [Release](/climate-watch/_docs/release)
 
 ______
 
