@@ -20,6 +20,8 @@ output "staging_ec2_instance_ip" {
   value = module.staging_server.ec2_instance_ip
 }
 
+# Staging is served by the production load balancer (prod_lb_dns). Point staging DNS there;
+# this old load balancer is removed once nothing uses it.
 output "staging_lb_dns" {
   value = module.staging_load_balancer.lb_dns
 }

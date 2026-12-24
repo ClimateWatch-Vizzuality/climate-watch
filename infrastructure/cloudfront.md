@@ -2,9 +2,9 @@
 
 CloudFront starts with staging only. Both environments share the configuration in
 `cloudfront.tf`, with separate distributions, certificates, WAF ACLs and plans.
-Staging uses its own load balancer and the Free flat-rate plan; production uses its
-own load balancer and Pro ($15/month). The Free plan is distinct from the shared
-pay-as-you-go free tier. Confirm account eligibility and subscription activation.
+Both use the production load balancer, which routes staging by hostname. Staging uses
+the Free flat-rate plan; production uses Pro ($15/month). The Free plan is distinct
+from the shared pay-as-you-go free tier. Confirm account eligibility and subscription activation.
 
 ## Staging first
 
