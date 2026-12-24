@@ -1,6 +1,16 @@
 require_relative 'boot'
 
-require 'rails/all'
+require 'rails'
+# Everything rails/all loads except Action Cable, which the app doesn't use.
+# Loading it mounts a public WebSocket endpoint at /cable.
+require 'active_record/railtie'
+require 'active_storage/engine' # cw_data_uploader stores admin datafiles with it
+require 'action_controller/railtie'
+require 'action_view/railtie'
+require 'action_mailer/railtie'
+require 'active_job/railtie'
+require 'rails/test_unit/railtie'
+require 'sprockets/railtie'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
