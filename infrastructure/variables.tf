@@ -69,3 +69,9 @@ variable "slack_channel_id" {
   default     = null
   description = "Slack channel ID the alarms are posted to; no Slack notifications when null"
 }
+
+variable "load_balancer_availability_zones" {
+  type        = list(string)
+  default     = ["us-east-1a", "us-east-1b"]
+  description = "Zones for the production load balancer's subnets; the servers are in us-east-1a"
+}

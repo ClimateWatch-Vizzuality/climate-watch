@@ -17,6 +17,17 @@ data "aws_subnet_ids" "subnet_ids" {
   vpc_id = data.aws_vpc.default_vpc.id
 }
 
+# A load balancer needs subnets in at least two availability zones, and each zone costs a
+# public IPv4 address. The servers are all in us-east-1a, so more zones add cost, not uptime.
+data "aws_subnet_ids" "load_balancer" {
+  vpc_id = data.aws_vpc.default_vpc.id
+
+  filter {
+    name   = "availability-zone"
+    values = var.load_balancer_availability_zones
+  }
+}
+
 module "bootstrap" {
   source               = "./modules/bootstrap"
   s3_bucket            = var.tf_state_bucket
@@ -113,7 +124,7 @@ module "prod_server" {
 module "prod_load_balancer" {
   source        = "./modules/lb"
   vpc_id        = data.aws_vpc.default_vpc.id
-  subnet_ids    = data.aws_subnet_ids.subnet_ids.ids
+  subnet_ids    = data.aws_subnet_ids.load_balancer.ids
   project       = var.project_name
   environment = "production"
   ec2_target_id = module.prod_server.ec2_instance_id
@@ -181,7 +192,7 @@ module "staging_server" {
   user_data                 = data.template_file.server_setup.rendered
   site_server_ami           = data.aws_ami.latest-ubuntu-lts.id
   availability_zone         = "us-east-1a"
-  security_group_ids        = [aws_security_group.postgresql_access.id, aws_security_group.redis_access.id]
+  security_group_ids        = [aws_security_group.postgresql_access.id, aws_security_group.redis_access.id, aws_security_group.staging_from_prod_load_balancer.id]
   lb_security_group_id      = module.staging_load_balancer.lb_security_group_id
   site_server_instance_type = "t3.medium"
   iam_instance_profile      = aws_iam_instance_profile.server.name
@@ -207,4 +218,99 @@ module "staging_load_balancer" {
   access_logs_bucket = aws_s3_bucket.climatewatch_aws.bucket
 
   depends_on = [aws_s3_bucket_policy.climatewatch_aws]
+}
+
+# Staging is moving onto the production load balancer, so there's one load balancer to pay
+# for instead of two. The production load balancer sends requests for the staging hostname
+# to the staging server. The staging load balancer stays until staging DNS points here.
+
+data "aws_acm_certificate" "staging" {
+  domain      = "staging.climatewatchdata.org"
+  statuses    = ["ISSUED"]
+  most_recent = true
+}
+
+resource "aws_alb_listener_certificate" "prod_staging" {
+  listener_arn    = module.prod_load_balancer.lb_listener_https_arn
+  certificate_arn = data.aws_acm_certificate.staging.arn
+}
+
+# Lets the production load balancer reach the staging server
+resource "aws_security_group" "staging_from_prod_load_balancer" {
+  vpc_id      = data.aws_vpc.default_vpc.id
+  name        = "staging-from-prod-lb"
+  description = "HTTP from the production load balancer to the staging server"
+
+  ingress {
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    security_groups = [module.prod_load_balancer.lb_security_group_id]
+  }
+
+  tags = merge({ Name = "Staging from production LB" }, local.tags)
+}
+
+resource "aws_lb_target_group" "staging" {
+  name     = "staging-on-prod-lb"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = data.aws_vpc.default_vpc.id
+
+  health_check {
+    path                = "/"
+    port                = "traffic-port"
+    protocol            = "HTTP"
+    interval            = 30
+    timeout             = 5
+    healthy_threshold   = 5
+    unhealthy_threshold = 2
+    # The app answers / with a 301 redirect, so a working server returns a 3xx.
+    matcher = "200-399"
+  }
+
+  tags = local.tags
+}
+
+resource "aws_lb_target_group_attachment" "staging" {
+  target_group_arn = aws_lb_target_group.staging.arn
+  target_id        = module.staging_server.ec2_instance_id
+  port             = 80
+}
+
+resource "aws_lb_listener_rule" "prod_lb_staging_https" {
+  listener_arn = module.prod_load_balancer.lb_listener_https_arn
+  priority     = 50
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.staging.arn
+  }
+
+  condition {
+    host_header {
+      values = ["staging.climatewatchdata.org"]
+    }
+  }
+}
+
+# HTTP goes to HTTPS on the same hostname. (The listener's default sends HTTP to www.)
+resource "aws_lb_listener_rule" "prod_lb_staging_http" {
+  listener_arn = module.prod_load_balancer.lb_listener_http_arn
+  priority     = 50
+
+  action {
+    type = "redirect"
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+
+  condition {
+    host_header {
+      values = ["staging.climatewatchdata.org"]
+    }
+  }
 }

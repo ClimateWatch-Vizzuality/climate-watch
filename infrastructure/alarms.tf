@@ -96,11 +96,15 @@ resource "aws_cloudwatch_metric_alarm" "production_unhealthy_hosts" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "production_response_time" {
-  alarm_name          = "${var.project_name}-production-slow-responses"
-  alarm_description   = "95th percentile response time above 10 seconds for 15 minutes; p95 is often above 5 s, which is tracked separately"
-  namespace           = "AWS/ApplicationELB"
-  metric_name         = "TargetResponseTime"
-  dimensions          = { LoadBalancer = module.prod_load_balancer.lb_arn_suffix }
+  alarm_name        = "${var.project_name}-production-slow-responses"
+  alarm_description = "95th percentile response time above 10 seconds for 15 minutes; p95 is often above 5 s, which is tracked separately"
+  namespace         = "AWS/ApplicationELB"
+  metric_name       = "TargetResponseTime"
+  # Per target group: the load balancer also carries staging traffic
+  dimensions = {
+    LoadBalancer = module.prod_load_balancer.lb_arn_suffix
+    TargetGroup  = module.prod_load_balancer.target_group_arn_suffix
+  }
   extended_statistic  = "p95"
   period              = 300
   evaluation_periods  = 3
@@ -113,11 +117,15 @@ resource "aws_cloudwatch_metric_alarm" "production_response_time" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "production_5xx" {
-  alarm_name          = "${var.project_name}-production-5xx"
-  alarm_description   = "More than 25 server errors (5xx from the app) in each of 3 consecutive 5-minute periods"
-  namespace           = "AWS/ApplicationELB"
-  metric_name         = "HTTPCode_Target_5XX_Count"
-  dimensions          = { LoadBalancer = module.prod_load_balancer.lb_arn_suffix }
+  alarm_name        = "${var.project_name}-production-5xx"
+  alarm_description = "More than 25 server errors (5xx from the app) in each of 3 consecutive 5-minute periods"
+  namespace         = "AWS/ApplicationELB"
+  metric_name       = "HTTPCode_Target_5XX_Count"
+  # Per target group: the load balancer also carries staging traffic
+  dimensions = {
+    LoadBalancer = module.prod_load_balancer.lb_arn_suffix
+    TargetGroup  = module.prod_load_balancer.target_group_arn_suffix
+  }
   statistic           = "Sum"
   period              = 300
   evaluation_periods  = 3

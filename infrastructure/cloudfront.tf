@@ -1,6 +1,7 @@
 # CloudFront for staging first, then production.
 # Both environments use the same pass-through configuration: no caching, with all
-# visitor headers, cookies and query strings forwarded to their own load balancer.
+# visitor headers, cookies and query strings forwarded to the production load balancer,
+# which routes staging by hostname.
 #
 # Staging requests the $0 Free flat-rate plan; production requests Pro ($15/month).
 # These are per-distribution subscriptions, separate from the shared pay-as-you-go
@@ -18,7 +19,7 @@ locals {
     for environment, settings in {
       staging = {
         domain    = "staging.climatewatchdata.org"
-        origin    = module.staging_load_balancer.lb_dns
+        origin    = module.prod_load_balancer.lb_dns
         plan_tier = "FREE"
       }
       production = {
