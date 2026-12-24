@@ -1,4 +1,4 @@
-# Advisories bundle-audit reported on develop as of 2026-12-22, accepted so the
+# Advisories bundle-audit reported on develop as of 2026-12-24, accepted so the
 # Security workflow can go green and flag only NEW advisories. Each entry is an
 # advisory ID, so a new advisory for the same gem still fails the check.
 #
@@ -56,6 +56,8 @@ ignore:
   - GHSA-pj73-v5mw-pm9j # Medium: Possible XSS Security Vulnerability in SafeBuffer#bytesplice
   # aws-sdk-s3 1.60.2
   - GHSA-2xgq-q749-89fq # Medium: AWS SDK for Ruby's S3 Encryption Client has a Key Commitment Issue
+  # bootsnap 1.3.1 (fix needs Ruby 2.7+; only matters if another local user can write to the cache)
+  - GHSA-g89x-j74c-fw84 # Medium: Insecure default permissions on the compile cache
   # devise 4.7.1
   - GHSA-57hq-95w6-v4fc # Medium: Confirmable "change email" race condition permits user to confirm email they have no ac...
   - GHSA-jp94-3292-c3xv # Medium: Devise has an Open Redirect via Unvalidated `request.referrer` in Timeoutable Session T...
