@@ -8,6 +8,7 @@ import {
   replaceSubscript
 } from 'utils/ghg-emissions';
 import { sortLabelByAlpha } from 'utils/graphs';
+import { getEmbedConfig } from 'utils/embed';
 import {
   GAS_AGGREGATES,
   TOP_EMITTERS_OPTION,
@@ -43,7 +44,11 @@ const getOptionSelectedFunction = filter => (options, selected) => {
     );
   }
 
-  return options.find(o => o.value === selected || o.name === selected);
+  const option = options.find(o => o.value === selected || o.name === selected);
+  // An address saved years ago can carry a source id that no longer exists
+  // (source=31): fall back to the default instead of loading forever.
+  if (!option && filter === 'source') return options[0];
+  return option;
 };
 
 // Sources selectors
@@ -146,8 +151,34 @@ export const getCalculationSelected = createSelector(
 );
 
 export const getBreakByOptionSelected = createSelector(
-  [getBreakByOptions, getSelection('breakBy')],
-  getOptionSelectedFunction('breakBy')
+  [
+    getBreakByOptions,
+    getSelection('breakBy'),
+    getSelection('location'),
+    getRegions
+  ],
+  (options, selected, locations, regions) => {
+    const option = getOptionSelectedFunction('breakBy')(options, selected);
+    // Addresses saved before "show data by regions" required a region carry
+    // breakBy=regions with a list of countries. The site answers with a
+    // message that tells the reader which filter to change; an embed without
+    // filters has nothing to change, so it draws the countries.
+    const embed = getEmbedConfig();
+    if (
+      option &&
+      option.value === 'regions' &&
+      embed.isStreamlined &&
+      !embed.showFilters &&
+      locations &&
+      regions &&
+      regions.length
+    ) {
+      const regionIsos = regions.map(r => r.iso_code3).concat('TOP');
+      const hasRegion = locations.split(',').some(l => regionIsos.includes(l));
+      if (!hasRegion) return options.find(o => o.value === 'countries');
+    }
+    return option;
+  }
 );
 
 const getBreakBySelected = createSelector(
@@ -353,21 +384,36 @@ export const getFiltersSelected = field =>
 
       // empty filter selected deliberately
       if (selected === '') return [];
-      const selection = selected || defaultSelection;
-      let selectedFilters = [];
-      if (selection) {
-        const selectedValues = selection.split(',');
-        selectedFilters = fieldOptions.filter(filter =>
-          isIncluded(field, selectedValues, filter)
-        );
+      const filtersFor = selection =>
+        (selection &&
+          fieldOptions.filter(filter =>
+            isIncluded(field, selection.split(','), filter)
+          )) ||
+        [];
+      const selectedFilters = filtersFor(selected || defaultSelection);
+      // An address saved years ago can name a sector or gas that has since
+      // been renamed (sectors=total-including-lucf): use the default instead
+      // of waiting forever for a selection that matches nothing.
+      if (selected && !selectedFilters.length && field !== 'location') {
+        return filtersFor(defaultSelection);
       }
       return selectedFilters;
     }
   );
 
+// Metrics that can only be drawn as lines
+const LINE_ONLY_CALCULATIONS = ['PER_CAPITA', 'PER_GDP', 'PERCENTAGE_CHANGE'];
+
 export const getChartTypeSelected = createSelector(
-  [getChartTypeOptions, getSelection('chartType')],
-  getOptionSelectedFunction('chartType')
+  [getChartTypeOptions, getSelection('chartType'), getSelection('calculation')],
+  (options, selected, calculation) => {
+    // With no chart type in the address, a per capita, per GDP or percentage
+    // change view opens as a line chart instead of an error message.
+    if (!selected && LINE_ONLY_CALCULATIONS.includes(calculation)) {
+      return options.find(o => o.value === 'line');
+    }
+    return getOptionSelectedFunction('chartType')(options, selected);
+  }
 );
 
 export const getOptionsSelected = createStructuredSelector({

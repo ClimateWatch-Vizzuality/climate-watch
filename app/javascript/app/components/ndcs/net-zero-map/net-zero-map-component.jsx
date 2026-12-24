@@ -25,6 +25,9 @@ import { getHoverIndex } from 'components/ndcs/shared/utils';
 import { SEO_PAGES } from 'data/seo';
 import SEOTags from 'components/seo-tags';
 import MetadataProvider from 'providers/metadata-provider';
+import ExploreMapEmbed from 'components/ndcs/shared/explore-map-embed';
+import PngSide from 'components/ndcs/shared/explore-map-embed/png-side';
+import { getEmbedConfig, getEmbedSubtitle } from 'utils/embed';
 
 import layout from 'styles/layout.scss';
 import newMapTheme from 'styles/themes/map/map-new-zoom-controls.scss';
@@ -189,8 +192,39 @@ function NetZeroMap(props) {
     );
   };
 
+  const renderFilters = () => (
+    <React.Fragment>
+      <Dropdown
+        label="Category"
+        paceholder="Select a category"
+        options={categories}
+        onValueChange={handleCategoryChange}
+        value={selectedCategory}
+        hideResetButton
+        plain
+        showTooltip={selectedCategory && selectedCategory.label.length > 14}
+      />
+      <Dropdown
+        label="Indicator"
+        options={indicators}
+        onValueChange={handleIndicatorChange}
+        value={selectedIndicator}
+        hideResetButton
+        plain
+        showTooltip={selectedIndicator && selectedIndicator.label.length > 14}
+      />
+      <GhgMultiselectDropdown
+        label={'Location'}
+        groups={LOCATION_GROUPS}
+        options={locations || []}
+        values={selectedLocations || []}
+        onSelectionChange={handleLocationsChange}
+      />
+    </React.Fragment>
+  );
+
   // eslint-disable-next-line react/prop-types
-  const renderMap = ({ isTablet, png }) => {
+  const renderMap = ({ isTablet, png, embed }) => {
     const customCenter = isTablet ? [22, 20] : [10, 20];
     return (
       <Map
@@ -199,15 +233,84 @@ function NetZeroMap(props) {
         onCountryClick={handleCountryClick}
         onCountryEnter={handleCountryEnter}
         onCountryFocus={handleCountryEnter}
-        zoomEnable={!png}
+        zoomEnable={!png && !embed}
+        dragEnable={!embed}
         customCenter={customCenter}
         theme={newMapTheme}
-        className={styles.map}
+        className={cx(styles.map, { [styles.embedMap]: embed })}
       />
     );
   };
 
   const TOOLTIP_ID = 'net-zero-map-tooltip';
+
+  const renderEUCheckbox = () => (
+    <CheckInput
+      theme={blueCheckboxTheme}
+      label="Visualize individual targets of EU Members on the map"
+      checked={checked}
+      onChange={() => handleOnChangeChecked(!checked)}
+    />
+  );
+
+  const renderModals = () => (
+    <React.Fragment>
+      <ModalMetadata />
+      <ModalPngDownload
+        id={pngDownloadId}
+        title="Net Zero"
+        selectionSubtitle={pngSelectionSubtitle}
+      >
+        {renderMap({ isTablet: true, png: true })}
+        {getEmbedConfig().isStreamlined ? (
+          <PngSide
+            legend={legendData && renderLegend(legendData, emissionsCardData)}
+            emissionsCardData={emissionsCardData}
+            theme={{ pieChart: styles.pieChart }}
+          />
+        ) : (
+          legendData && renderLegend(legendData, emissionsCardData)
+        )}
+      </ModalPngDownload>
+    </React.Fragment>
+  );
+
+  if (getEmbedConfig().isStreamlined) {
+    return (
+      <ExploreMapEmbed
+        title="Net Zero Commitments"
+        subtitle={getEmbedSubtitle(
+          selectedIndicator && selectedIndicator.label,
+          (selectedLocations || []).map(l => l.label)
+        )}
+        analyticsName="Net Zero"
+        onInfoClick={handleInfoClick}
+        onDownloadClick={handlePngDownloadModal}
+        loading={loading}
+        filters={<div className={styles.embedFilters}>{renderFilters()}</div>}
+        map={
+          <div ref={tooltipParentRef}>
+            {renderMap({ isTablet: true, embed: true })}
+            {countryData && (
+              <ExploreMapTooltip
+                id={TOOLTIP_ID}
+                isTablet
+                countryData={countryData}
+                handleCountryClick={handleCountryClick}
+                tooltipValues={tooltipValues}
+              />
+            )}
+          </div>
+        }
+        mapOptions={renderEUCheckbox()}
+        legend={legendData && renderLegend(legendData, emissionsCardData)}
+        donut={emissionsCardData && renderDonutChart(emissionsCardData)}
+      >
+        {renderModals()}
+        <MetadataProvider source="net_zero" />
+      </ExploreMapEmbed>
+    );
+  }
 
   return (
     <div>
@@ -233,37 +336,7 @@ function NetZeroMap(props) {
                       })}
                       data-tour="net-zero-01"
                     >
-                      <Dropdown
-                        label="Category"
-                        paceholder="Select a category"
-                        options={categories}
-                        onValueChange={handleCategoryChange}
-                        value={selectedCategory}
-                        hideResetButton
-                        plain
-                        showTooltip={
-                          selectedCategory && selectedCategory.label.length > 14
-                        }
-                      />
-                      <Dropdown
-                        label="Indicator"
-                        options={indicators}
-                        onValueChange={handleIndicatorChange}
-                        value={selectedIndicator}
-                        hideResetButton
-                        plain
-                        showTooltip={
-                          selectedIndicator &&
-                          selectedIndicator.label.length > 14
-                        }
-                      />
-                      <GhgMultiselectDropdown
-                        label={'Location'}
-                        groups={LOCATION_GROUPS}
-                        options={locations || []}
-                        values={selectedLocations || []}
-                        onSelectionChange={handleLocationsChange}
-                      />
+                      {renderFilters()}
                     </div>
                     {isTablet &&
                       renderButtonGroup(
@@ -314,12 +387,7 @@ function NetZeroMap(props) {
                         )}
                       </HandIconInfo>
                       {renderMap({ isTablet })}
-                      <CheckInput
-                        theme={blueCheckboxTheme}
-                        label="Visualize individual targets of EU Members on the map"
-                        checked={checked}
-                        onChange={() => handleOnChangeChecked(!checked)}
-                      />
+                      {renderEUCheckbox()}
                       {countryData && (
                         <ExploreMapTooltip
                           id={TOOLTIP_ID}
@@ -340,15 +408,7 @@ function NetZeroMap(props) {
                 </div>
               </div>
             </div>
-            <ModalMetadata />
-            <ModalPngDownload
-              id={pngDownloadId}
-              title="Net Zero"
-              selectionSubtitle={pngSelectionSubtitle}
-            >
-              {renderMap({ isTablet: true, png: true })}
-              {legendData && renderLegend(legendData, emissionsCardData)}
-            </ModalPngDownload>
+            {renderModals()}
           </div>
         )}
       </TabletLandscape>

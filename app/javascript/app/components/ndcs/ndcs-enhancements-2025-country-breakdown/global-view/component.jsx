@@ -8,6 +8,8 @@ import NdcContentGlobalEmissionsProvider from 'providers/ndc-content-global-emis
 import ButtonGroup from 'components/button-group';
 import ModalPngDownload from 'components/modal-png-download';
 import { generateLinkToDataExplorer } from 'utils/data-explorer';
+import EmbedFrame from 'components/embed-frame';
+import { getEmbedConfig } from 'utils/embed';
 
 import GlobalChart from './global-chart';
 import TagsComponent from './tags';
@@ -15,8 +17,54 @@ import { SETTINGS, CONDITIONAL_SWITCH_OPTIONS, TAGS_DATA } from './constants';
 
 import styles from './styles.scss';
 
+// Embed: the chart takes the height the host page gives the iframe.
+const EMBED_CHART_DEFAULT_HEIGHT = 540;
+const EMBED_CHART_MIN_HEIGHT = 360;
+const EMBED_CHART_MAX_HEIGHT = 760;
+
 const GlobalViewComponent = props => {
   const [chartData, setChartData] = useState(undefined);
+  const isStreamlined = getEmbedConfig().isStreamlined;
+  const [embedChartHeight, setEmbedChartHeight] = useState(
+    EMBED_CHART_DEFAULT_HEIGHT
+  );
+  const [viewport, setViewport] = useState(null);
+  useEffect(() => {
+    if (!isStreamlined) return undefined;
+    const onResize = () =>
+      setViewport(`${window.innerWidth}x${window.innerHeight}`);
+    window.addEventListener('resize', onResize);
+    // the legend and the note under the chart arrive after the first render
+    const frame = document.querySelector('[data-embed-frame]');
+    const observer =
+      frame && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(entries =>
+          setViewport(`frame ${Math.round(entries[0].contentRect.height)}`)
+        )
+        : null;
+    if (observer) observer.observe(frame);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (observer) observer.disconnect();
+    };
+  }, [isStreamlined]);
+  useEffect(() => {
+    const frame = document.querySelector('[data-embed-frame]');
+    if (!isStreamlined || !frame) return;
+    const chart = frame.querySelector('svg[id^="iconic-chart-global"]');
+    const drawn = chart && chart.getBoundingClientRect().height;
+    // The chart draws a new height one render later: measure only once the
+    // height on screen is the one asked for, or the two chase each other.
+    if (!drawn || Math.abs(drawn - embedChartHeight) > 1) return;
+    const spare = window.innerHeight - frame.getBoundingClientRect().height;
+    const next = Math.round(
+      Math.max(
+        EMBED_CHART_MIN_HEIGHT,
+        Math.min(EMBED_CHART_MAX_HEIGHT, drawn + spare)
+      )
+    );
+    if (Math.abs(next - embedChartHeight) > 3) setEmbedChartHeight(next);
+  }, [isStreamlined, viewport, chartData, embedChartHeight]);
   const [conditionalNDC, setConditionalNDC] = useState(
     CONDITIONAL_SWITCH_OPTIONS[0]
   );
@@ -111,6 +159,66 @@ const GlobalViewComponent = props => {
     conditionalNDC
   ]);
 
+  const modals = (
+    <>
+      <ModalPngDownload
+        id={pngDownloadId}
+        title={
+          isStreamlined
+            ? 'How much could new NDCs reduce emissions by 2035?'
+            : undefined
+        }
+        selectionSubtitle={isStreamlined ? conditionalNDC.name : undefined}
+        fileName={isStreamlined ? 'emissions gap 2035' : undefined}
+      >
+        <div className={styles.globalDownloadModalWrapper}>
+          <GlobalChart
+            type="png-download"
+            data={chartData}
+            compact={isStreamlined}
+          />
+          <TagsComponent tags={TAGS_DATA[conditionalNDC?.value]} />
+          <span className={styles.spacer} />
+        </div>
+      </ModalPngDownload>
+      <ModalMetadata />
+      <NdcContentGlobalEmissionsProvider />
+    </>
+  );
+
+  const conditionalSwitch = (
+    <Switch
+      options={CONDITIONAL_SWITCH_OPTIONS}
+      selectedOption={conditionalNDC.value}
+      onClick={setConditionalNDC}
+      theme={{
+        wrapper: styles.switchWrapper,
+        checkedOption: styles.switchSelected
+      }}
+    />
+  );
+
+  if (isStreamlined) {
+    return (
+      <EmbedFrame
+        title="How much could new NDCs reduce emissions by 2035?"
+        subtitle={conditionalNDC.name}
+        note={formattedLastUpdated && `Last updated on ${formattedLastUpdated}`}
+        analyticsName="NDC Global Emissions Reductions"
+        shareHeight={840}
+        onInfoClick={handleInfoClick}
+        onDownloadClick={handlePngDownloadModal}
+      >
+        <div className={styles.globalWrapper}>
+          <div className={styles.embedSwitch}>{conditionalSwitch}</div>
+          <GlobalChart data={chartData} compact height={embedChartHeight} />
+          <TagsComponent tags={TAGS_DATA[conditionalNDC?.value]} />
+        </div>
+        {modals}
+      </EmbedFrame>
+    );
+  }
+
   return (
     <>
       <div className={styles.globalWrapper}>
@@ -148,17 +256,7 @@ const GlobalViewComponent = props => {
           </div>
         </div>
 
-        <div className={styles.chartOptionsContainer}>
-          <Switch
-            options={CONDITIONAL_SWITCH_OPTIONS}
-            selectedOption={conditionalNDC.value}
-            onClick={setConditionalNDC}
-            theme={{
-              wrapper: styles.switchWrapper,
-              checkedOption: styles.switchSelected
-            }}
-          />
-        </div>
+        <div className={styles.chartOptionsContainer}>{conditionalSwitch}</div>
 
         <GlobalChart data={chartData} />
 
@@ -169,15 +267,7 @@ const GlobalViewComponent = props => {
           </div>
         )}
       </div>
-      <ModalPngDownload id={pngDownloadId}>
-        <div className={styles.globalDownloadModalWrapper}>
-          <GlobalChart type="png-download" data={chartData} />
-          <TagsComponent tags={TAGS_DATA[conditionalNDC?.value]} />
-          <span className={styles.spacer} />
-        </div>
-      </ModalPngDownload>
-      <ModalMetadata />
-      <NdcContentGlobalEmissionsProvider />
+      {modals}
     </>
   );
 };

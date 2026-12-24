@@ -7,6 +7,7 @@ import castArray from 'lodash/castArray';
 import { handleAnalytics } from 'utils/analytics';
 import { isCountryIncluded } from 'app/utils';
 import { getLocationParamUpdated } from 'utils/navigation';
+import { navigateFromChart } from 'utils/embed';
 import { IGNORED_COUNTRIES_ISOS } from 'data/ignored-countries';
 import { getHoverIndex } from 'components/ndcs/shared/utils';
 import {
@@ -139,7 +140,7 @@ function NDCSExploreMapContainer(props) {
       !NO_DOCUMENT_SUBMITTED_COUNTRIES.some(c => c.iso === countryIso) &&
       isCountryIncluded(isoCountries, countryIso)
     ) {
-      history.push(`/ndcs/country/${countryIso}`);
+      navigateFromChart(history, `/ndcs/country/${countryIso}`);
       handleAnalytics(
         'NDCS Explore Map',
         'Use map to find country',

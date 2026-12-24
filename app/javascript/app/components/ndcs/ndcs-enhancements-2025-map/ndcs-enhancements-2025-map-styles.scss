@@ -227,3 +227,18 @@
   white-space: nowrap;
   font-style: italic;
 }
+
+// Streamlined embed (components/ndcs/shared/explore-map-embed)
+.embedMap > svg {
+  min-height: 0;
+}
+
+.embedContainerMap {
+  position: relative;
+
+  :global(.rsm-svg) {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+}

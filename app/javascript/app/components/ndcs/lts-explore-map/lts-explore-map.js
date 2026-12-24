@@ -7,6 +7,7 @@ import castArray from 'lodash/castArray';
 import { handleAnalytics } from 'utils/analytics';
 import { isCountryIncluded } from 'app/utils';
 import { getLocationParamUpdated } from 'utils/navigation';
+import { navigateFromChart } from 'utils/embed';
 import { IGNORED_COUNTRIES_ISOS } from 'data/ignored-countries';
 import { actions as fetchActions } from 'pages/lts-explore';
 import { actions as modalActions } from 'components/modal-metadata';
@@ -113,7 +114,7 @@ class LTSExploreMapContainer extends PureComponent {
     const countryIso =
       iso || (geography && geography.properties && geography.properties.id);
     if (countryIso && isCountryIncluded(isoCountries, countryIso)) {
-      this.props.history.push(`/lts/country/${countryIso}`);
+      navigateFromChart(this.props.history, `/lts/country/${countryIso}`);
       handleAnalytics(
         'LTS Explore Map',
         'Use map to find country',

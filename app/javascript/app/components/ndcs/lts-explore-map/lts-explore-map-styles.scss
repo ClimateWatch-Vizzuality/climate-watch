@@ -260,3 +260,20 @@
   display: block;
   white-space: nowrap;
 }
+
+// Streamlined embed (components/ndcs/shared/explore-map-embed)
+.embedMap {
+  cursor: pointer;
+
+  > svg {
+    min-height: 0;
+  }
+}
+
+.embedFilters {
+  @include columns(6);
+
+  @media #{$tablet-landscape} {
+    @include columns(4);
+  }
+}

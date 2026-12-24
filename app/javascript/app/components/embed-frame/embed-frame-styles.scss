@@ -1,0 +1,140 @@
+@import '~styles/settings.scss';
+
+$embed-padding: 16px;
+// Host pages often give the iframe the full width of the window. The content
+// stops growing here and stays centered, in line with a centered text column.
+$embed-max-width: 1100px;
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  max-width: $embed-max-width;
+  margin: 0 auto;
+  padding: $embed-padding $embed-padding 8px;
+  background-color: $white;
+  color: $theme-color;
+  overflow-x: hidden;
+}
+
+// Maps use the whole width of the iframe: the legend goes to their left.
+.wide {
+  max-width: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.titles {
+  min-width: 0;
+  hyphens: manual;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: $font-weight;
+  color: $theme-color;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: $font-weight-light;
+  color: $theme-color;
+}
+
+.buttons {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: $theme-color;
+  }
+
+  &:hover,
+  &:focus {
+    background-color: $gray3;
+  }
+}
+
+.body {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  min-height: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.note {
+  margin: 0;
+  font-size: $font-size-sm;
+  font-style: italic;
+}
+
+.logoLink {
+  flex-shrink: 0;
+  margin-left: 12px;
+  line-height: 0;
+}
+
+.logo {
+  width: 180px;
+  height: 18px;
+}
+
+// Narrow columns on phones
+@media (max-width: 420px) {
+  .frame {
+    padding: 12px 12px 8px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .logo {
+    width: 140px;
+    height: 14px;
+  }
+}
+
+// Short iframes (WRI gives 400px on phones): the titles keep to one line
+// each so the chart and its legend fit without scrolling.
+@media (max-height: 480px) {
+  .title,
+  .subtitle {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

@@ -18,7 +18,7 @@ const ModalPngDownloadContainer = props => {
 
   function downloadImage(dataUrl) {
     const link = document.createElement('a');
-    link.download = `cw-${kebabCase(props.title)}.png`;
+    link.download = `cw-${kebabCase(props.fileName || props.title)}.png`;
     link.href = dataUrl;
     link.click();
   }
@@ -81,7 +81,9 @@ const ModalPngDownloadContainer = props => {
 };
 
 ModalPngDownloadContainer.propTypes = {
-  title: PropTypes.string.isRequired
+  title: PropTypes.string.isRequired,
+  // name of the saved file when the title makes a poor one
+  fileName: PropTypes.string
 };
 
 export { actions, reducers, initialState };

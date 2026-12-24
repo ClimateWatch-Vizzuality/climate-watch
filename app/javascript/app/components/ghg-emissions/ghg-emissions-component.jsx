@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import startCase from 'lodash/startCase';
 import isArray from 'lodash/isArray';
@@ -44,6 +44,8 @@ import legendChartTheme from 'styles/themes/chart/legend-chart.scss';
 import { SEO_PAGES } from 'data/seo';
 import SEOTags from 'components/seo-tags';
 import DataZoom from 'components/data-zoom';
+import EmbedFrame from 'components/embed-frame';
+import { getEmbedConfig, getEmbedSubtitle } from 'utils/embed';
 
 import styles from './ghg-emissions-styles.scss';
 
@@ -65,6 +67,15 @@ const sectorGroups = [
 ];
 
 const getValues = value => (value && (isArray(value) ? value : [value])) || [];
+
+// Streamlined embed: the chart takes the height the host page gives the
+// iframe, less the room the title, legend and footer need.
+const EMBED_CHART_MIN_HEIGHT = 200;
+// Some host pages give the iframe most of the window (80vh, 100vh): the chart
+// grows with it so no empty band is left under the logo.
+const EMBED_CHART_MAX_HEIGHT = 720;
+const EMBED_CHART_DEFAULT_HEIGHT = 400;
+const EMBED_FOOTER_HEIGHT = 42;
 
 function GhgEmissions(props) {
   const {
@@ -98,6 +109,43 @@ function GhgEmissions(props) {
     pngSelectionSubtitle,
     pngDownloadId
   } = props;
+
+  const embedConfig = getEmbedConfig();
+  const isStreamlined = embedConfig.isStreamlined;
+  const fitsIframe =
+    isStreamlined && !embedConfig.showFilters && !embedConfig.showTable;
+  const embedChartRef = useRef(null);
+  const [embedChartHeight, setEmbedChartHeight] = useState(
+    EMBED_CHART_DEFAULT_HEIGHT
+  );
+  const [viewport, setViewport] = useState(
+    `${window.innerWidth}x${window.innerHeight}`
+  );
+  useEffect(() => {
+    if (!fitsIframe) return undefined;
+    const onResize = () =>
+      setViewport(`${window.innerWidth}x${window.innerHeight}`);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [fitsIframe]);
+  useEffect(() => {
+    const el = embedChartRef.current;
+    if (!fitsIframe || !el) return;
+    // what sits above the chart, plus the legend under it, plus the footer
+    const above = el.getBoundingClientRect().top + window.pageYOffset;
+    const legend = el.offsetHeight - embedChartHeight;
+    const available = window.innerHeight - above - legend - EMBED_FOOTER_HEIGHT;
+    const next = Math.round(
+      Math.max(
+        EMBED_CHART_MIN_HEIGHT,
+        Math.min(EMBED_CHART_MAX_HEIGHT, available)
+      )
+    );
+    if (Math.abs(next - embedChartHeight) > 1) setEmbedChartHeight(next);
+  });
+  // Without the filters the reader cannot put a removed series back, so the
+  // legend only names what the chart shows.
+  const lockedLegend = isStreamlined && !embedConfig.showFilters;
 
   const regionGroups = [
     {
@@ -177,17 +225,19 @@ function GhgEmissions(props) {
   const renderPngChart = () => {
     const { chartTypeSelected } = selectedOptions;
     return (
-      <Chart
-        type={chartTypeSelected && chartTypeSelected.value}
-        theme={legendChartTheme}
-        config={config}
-        data={data}
-        domain={domain}
-        height={250}
-        loading={loading}
-        lineType="linear"
-        showUnit
-      />
+      <div className={styles.pngChart}>
+        <Chart
+          type={chartTypeSelected && chartTypeSelected.value}
+          theme={legendChartTheme}
+          config={config}
+          data={data}
+          domain={domain}
+          height={250}
+          loading={loading}
+          lineType="linear"
+          showUnit
+        />
+      </div>
     );
   };
 
@@ -278,14 +328,14 @@ function GhgEmissions(props) {
           config={config}
           data={data}
           domain={domain}
-          dataOptions={legendOptions}
+          dataOptions={lockedLegend ? legendSelected || [] : legendOptions}
           dataSelected={legendSelected || []}
-          height={500}
+          height={isStreamlined ? embedChartHeight : 500}
           loading={loading}
           lineType="linear"
           showUnit
           onLegendChange={handleLegendChange}
-          hideRemoveOptions={hideRemoveOptions}
+          hideRemoveOptions={lockedLegend || hideRemoveOptions}
           getCustomYLabelFormat={
             isPercentageUnit ? percentageChangeCustomLabelFormat : undefined
           }
@@ -299,7 +349,8 @@ function GhgEmissions(props) {
             />
           }
           dataZoomComponent={
-            !loading && (
+            !loading &&
+            !lockedLegend && (
               <span data-tour="ghg-03">
                 <DataZoom
                   data={dataZoomData}
@@ -312,7 +363,7 @@ function GhgEmissions(props) {
             )
           }
         />
-        {tableDataReady && (
+        {tableDataReady && embedConfig.showTable && (
           <span data-tour="ghg-04">
             <Table
               data={tableData}
@@ -342,6 +393,112 @@ function GhgEmissions(props) {
     />
   );
 
+  const renderProviders = () => (
+    <React.Fragment>
+      <WorldBankDataProvider />
+      {!isSubnationalSource && <RegionsProvider includeGHGSources />}
+      {isSubnationalSource && <CountriesProvider isSubnationalSource />}
+      <EmissionsMetaProvider />
+      {providerFilters && <EmissionsProvider filters={providerFilters} />}
+    </React.Fragment>
+  );
+
+  const renderFilters = className => (
+    <div
+      className={cx(styles.col4, styles.newGHG, className)}
+      data-tour="ghg-01"
+    >
+      {renderDropdown('Data Source', 'sources')}
+      <GhgMultiselectDropdown
+        label={'Location'}
+        groups={regionGroups}
+        options={options.regions || []}
+        values={getValues(selectedOptions.regionsSelected)}
+        onSelectionChange={selected => handleChange('regions', selected)}
+      />
+      <MultiLevelDropdown
+        label="Sectors/Subsectors"
+        optGroups={sectorGroups}
+        options={options.sectors}
+        values={selectedOptions.sectorsSelected || []}
+        onChange={selected => handleChange('sectors', selected)}
+        clearable
+        multiselect
+        theme={multiLevelDropdownTheme}
+      />
+      <Multiselect
+        label={'Gases'}
+        options={options.gases}
+        values={getValues(selectedOptions.gasesSelected)}
+        onValueChange={selected => handleChange('gases', selected)}
+        theme={multiSelectTheme}
+      />
+      {renderDropdown('Calculations', 'calculation')}
+      {renderDropdown('Show data by', 'breakBy')}
+      {renderDropdown(null, 'chartType', icons, {
+        variant: 'icons-labels',
+        customTheme: 'icons-dropdown'
+      })}
+    </div>
+  );
+
+  const renderModals = withShare => (
+    <React.Fragment>
+      <ModalPngDownload
+        id={pngDownloadId}
+        title="Historical GHG emissions"
+        selectionSubtitle={pngSelectionSubtitle}
+      >
+        {renderPngChart()}
+        {renderPngLegend()}
+      </ModalPngDownload>
+      {withShare && <ModalShare analyticsName={'GHG Emissions'} />}
+      <ModalMetadata />
+      <ModalDownload />
+    </React.Fragment>
+  );
+
+  if (isStreamlined) {
+    const { regionsSelected, sectorsSelected, gasesSelected } =
+      selectedOptions || {};
+    const labels = selection => getValues(selection).map(o => o && o.label);
+    const subject = [sectorsSelected, gasesSelected]
+      .map(selection => labels(selection).filter(Boolean))
+      .filter(names => names.length && names.length <= 2)
+      .map(names => names.join(' and '))
+      .join(', ');
+    return (
+      <EmbedFrame
+        title="Historical GHG Emissions"
+        subtitle={getEmbedSubtitle(
+          subject || 'Emissions',
+          labels(regionsSelected)
+        )}
+        analyticsName="GHG Emissions"
+        onInfoClick={handleInfoClick}
+        onDownloadClick={handlePngDownloadModal}
+      >
+        <SEOTags
+          page={SEO_PAGES.ghg}
+          href={location.href}
+          dynamicTitlePart={dynamicSEOTitlePart}
+        />
+        {renderProviders()}
+        {embedConfig.showFilters && renderFilters(styles.embedFilters)}
+        <div
+          ref={embedChartRef}
+          className={cx(styles.embedChart, {
+            [styles.embedLockedLegend]: lockedLegend
+          })}
+          data-viewport={viewport}
+        >
+          {renderChart()}
+        </div>
+        {renderModals(false)}
+      </EmbedFrame>
+    );
+  }
+
   return (
     <div>
       <SEOTags
@@ -367,44 +524,8 @@ function GhgEmissions(props) {
           />
         </TabletLandscape>
       </div>
-      <WorldBankDataProvider />
-      {!isSubnationalSource && <RegionsProvider includeGHGSources />}
-      {isSubnationalSource && <CountriesProvider isSubnationalSource />}
-      <EmissionsMetaProvider />
-      {providerFilters && <EmissionsProvider filters={providerFilters} />}
-      <div className={cx(styles.col4, styles.newGHG)} data-tour="ghg-01">
-        {renderDropdown('Data Source', 'sources')}
-        <GhgMultiselectDropdown
-          label={'Location'}
-          groups={regionGroups}
-          options={options.regions || []}
-          values={getValues(selectedOptions.regionsSelected)}
-          onSelectionChange={selected => handleChange('regions', selected)}
-        />
-        <MultiLevelDropdown
-          label="Sectors/Subsectors"
-          optGroups={sectorGroups}
-          options={options.sectors}
-          values={selectedOptions.sectorsSelected || []}
-          onChange={selected => handleChange('sectors', selected)}
-          clearable
-          multiselect
-          theme={multiLevelDropdownTheme}
-        />
-        <Multiselect
-          label={'Gases'}
-          options={options.gases}
-          values={getValues(selectedOptions.gasesSelected)}
-          onValueChange={selected => handleChange('gases', selected)}
-          theme={multiSelectTheme}
-        />
-        {renderDropdown('Calculations', 'calculation')}
-        {renderDropdown('Show data by', 'breakBy')}
-        {renderDropdown(null, 'chartType', icons, {
-          variant: 'icons-labels',
-          customTheme: 'icons-dropdown'
-        })}
-      </div>
+      {renderProviders()}
+      {renderFilters()}
       {renderChart()}
       <TabletPortraitOnly>
         <div className={styles.actionsContainer}>
@@ -417,17 +538,7 @@ function GhgEmissions(props) {
           />
         </div>
       </TabletPortraitOnly>
-      <ModalPngDownload
-        id={pngDownloadId}
-        title="Historical GHG emissions"
-        selectionSubtitle={pngSelectionSubtitle}
-      >
-        {renderPngChart()}
-        {renderPngLegend()}
-      </ModalPngDownload>
-      <ModalShare analyticsName={'GHG Emissions'} />
-      <ModalMetadata />
-      <ModalDownload />
+      {renderModals(true)}
     </div>
   );
 }

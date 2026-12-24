@@ -1,0 +1,158 @@
+@import '~styles/settings.scss';
+
+.filters {
+  margin-bottom: 16px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'map'
+    'options'
+    'side';
+  grid-gap: 12px;
+}
+
+// The component narrows the map when the iframe is too short for the content
+// (see fitMapToIframe); the map keeps its proportions.
+.map {
+  grid-area: map;
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  min-height: 120px;
+}
+
+.loader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: $z-index-loader;
+}
+
+.mapOptions {
+  grid-area: options;
+  display: flex;
+  justify-content: center;
+}
+
+.side {
+  grid-area: side;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+// The legend and donut cards of the modules have a shadow and their own
+// padding on the site; inside an embed they sit flat on the white background.
+.legend,
+.donut {
+  > div {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+.legend {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.side .legend > div > div {
+  padding: 8px 0;
+  max-width: 100%;
+}
+
+// The bar of each legend row has a fixed width on the site; here it takes
+// what the column leaves so the row fits a phone-width iframe. (`.side` is in
+// the selector so these rules outrank the site's own.)
+.side .legend :global {
+  [class*='__progressContainer'] {
+    max-width: 100%;
+  }
+
+  // On the site a legend name wraps at 180px; here it takes the column, so a
+  // long name needs two lines instead of four.
+  [class*='__legendName'] {
+    max-width: none;
+  }
+
+  [class*='__progressBar'] {
+    flex: 0 1 180px;
+    min-width: 40px;
+    width: auto;
+  }
+
+  [class*='__partiesNumber'] {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+.donut {
+  flex: 0 0 auto;
+  width: calc(200px * var(--donut-scale, 1));
+  height: calc(200px * var(--donut-scale, 1));
+
+  // drawn at 200px and enlarged (see setDonutScale in the component)
+  > div {
+    width: 200px;
+    transform: scale(var(--donut-scale, 1));
+    transform-origin: 0 0;
+  }
+}
+
+// Short iframes (wri.org gives 350 x 400 on phones): map and legend only,
+// so they fit without scrolling.
+@media (max-height: 480px) {
+  .donut {
+    display: none;
+  }
+}
+
+// Saved image: legend and donut side by side under the map
+.pngSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.pngDonut {
+  flex: 0 0 auto;
+  width: 200px;
+}
+
+// Legend to the left of the map. The component turns this on when it shows
+// the map bigger than the stacked layout does (see fitMapToIframe).
+.layout.withSide.sideBySide {
+  grid-template:
+    'side map' 1fr
+    'side options' auto / clamp(280px, 24vw, 380px) minmax(0, 1fr);
+  grid-column-gap: 24px;
+
+  .map {
+    align-self: center;
+  }
+
+  .side {
+    flex-flow: column-reverse nowrap;
+    justify-content: center;
+    align-self: center;
+  }
+
+  // When the legend runs longer than the map, the checkbox sits on the
+  // legend's last line instead of floating between the two.
+  .mapOptions {
+    justify-content: flex-start;
+    align-self: end;
+  }
+
+  .legend > div > div {
+    padding: 0;
+  }
+}
